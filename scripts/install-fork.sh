@@ -25,6 +25,8 @@
 #   --no-ai-apps        do not install the Claude Code and Codex apps
 #   --no-service        do not install the background service
 #   --fqdn name         domain name you open it with (for example lighthouse.example.com); asked if omitted
+#   --update            update an existing install: re-check prerequisites, then update Lighthouse and restart
+#                       (no questions; use scripts/update-fork.sh)
 #   --check             only check what is missing and say so; install nothing
 #   --min-free-gb N     free disk space needed in GB (default 15; use 0 to skip the check)
 #   -h, --help          show this help
@@ -42,6 +44,7 @@ FQDN_NAME="${PAPERCLIP_FORK_FQDN:-}"
 AI_APPS=1
 SERVICE=1
 CHECK_ONLY=0
+UPDATE=0
 MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-15}"
 NODE_MIRROR="${PAPERCLIP_FORK_NODE_MIRROR:-https://nodejs.org/dist/latest-v24.x}"
 NPM_REGISTRY="https://registry.npmjs.org"
@@ -68,6 +71,7 @@ while [ $# -gt 0 ]; do
     --no-ai-apps) AI_APPS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
     --fqdn) [ $# -ge 2 ] || fail "--fqdn needs a value"; FQDN_NAME="$2"; shift 2 ;;
+    --update) UPDATE=1; shift ;;
     --check) CHECK_ONLY=1; shift ;;
     --min-free-gb) [ $# -ge 2 ] || fail "--min-free-gb needs a value"; MIN_FREE_GB="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -230,11 +234,11 @@ if [ "$SERVICE" = "1" ]; then
   fi
 fi
 
-# 0e. Things that are already there and may get in the way (a warning, not a stop)
-if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -qE '[:.]3100[[:space:]]'; then
+# 0e. Things that are already there and may get in the way (a warning, not a stop; not for updates)
+if [ "$UPDATE" = "1" ]; then :; elif command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -qE '[:.]3100[[:space:]]'; then
   log "Warning: something is already listening on port 3100 (maybe an older Paperclip). Stop it first, or Lighthouse will not start."
 fi
-if [ -d "$HOME/.paperclip" ]; then
+if [ "$UPDATE" = "1" ]; then :; elif [ -d "$HOME/.paperclip" ]; then
   log "Warning: $HOME/.paperclip already exists (an older Paperclip). Lighthouse will reuse its data and settings. To start clean, run the uninstaller first."
 fi
 
@@ -356,6 +360,34 @@ if [ "$AI_APPS" = "1" ]; then
   done
 else
   log "Step 3 of 5: skipped (--no-ai-apps)"
+fi
+
+# 4u. Update mode: update the existing install, then stop (no questions, no first-time setup)
+if [ "$UPDATE" = "1" ]; then
+  log "Step 4 of 4: updating Lighthouse"
+  if ! command -v paperclipai >/dev/null 2>&1; then
+    fail "paperclipai is not installed here. Run the installer instead: curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh | bash"
+  fi
+  RC=0
+  paperclipai update --check </dev/null || RC=$?
+  case "$RC" in
+    0) log "Already up to date. Nothing to rebuild." ;;
+    10)
+      # A newer commit exists. This backs up the database first, builds, restarts the service,
+      # checks it, and goes back to the old version by itself if the new one does not start.
+      paperclipai update --yes </dev/null || fail "The update failed and the old version was kept. Send the lines above. To see what is running: paperclipai service status"
+      ;;
+    *)
+      log "This install is not tracked by 'paperclipai update' (exit $RC); reinstalling from $REPO ($REF) instead."
+      npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes </dev/null \
+        || fail "The reinstall failed. Send the lines above."
+      hash -r
+      if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
+      ;;
+  esac
+  paperclipai service status </dev/null 2>&1 | sed -n '1,14p' || true
+  log "Done. Your data, settings and allowed host names were kept."
+  return 0
 fi
 
 # 4. This fork, from GitHub

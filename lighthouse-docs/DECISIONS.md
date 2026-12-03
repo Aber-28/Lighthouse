@@ -32,6 +32,7 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | Remove upstream docs and screenshots | Smaller, clearer fork. Files that code or tests read were kept. Upstream docs stay online |
 | Not exposing port 3100 to the internet | The login is the only protection and agents can run commands. Tailscale or a protected reverse proxy instead (see ACCESS.md) |
 | Name suggestions come from a built-in list, not from an AI | Works offline and needs no key, and the wizard runs before any model is connected. The cost: only titles in the list are understood |
+| The updater is the installer in `--update` mode | One set of prerequisite checks to maintain. The actual update is Paperclip's own `paperclipai update`, which backs up, restarts and rolls back by itself |
 | No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
 
 ## Open questions

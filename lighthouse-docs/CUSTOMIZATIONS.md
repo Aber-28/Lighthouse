@@ -15,6 +15,7 @@ upstream commit `0208bbfb`. Compared with it, exactly these files differ:
 | `package.json` | Removed the `docs:dev` script (its `docs/` site is gone) |
 | `scripts/install-fork.sh` | New: the one-line installer |
 | `scripts/uninstall-fork.sh` | New: the one-line uninstaller |
+| `scripts/update-fork.sh` | New: the one-line updater (runs `install-fork.sh --update`) |
 | `lighthouse-docs/` | New: these pages |
 
 **Removed from upstream:** the manual (`docs/`), the design and plan notes (`doc/`), all PR screenshots
