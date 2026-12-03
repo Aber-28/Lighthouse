@@ -81,7 +81,11 @@ Pass options through the pipe like this: `curl ... | bash -s -- --no-service --b
 3. On the setup screen, click the **Claude** or **Codex** tile and sign in through the browser.
 4. Hire an agent and give it a small task.
 
-To update later, see [UPDATE.md](UPDATE.md).
+To update later (one line, keeps your data; details in [UPDATE.md](UPDATE.md)):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/update-fork.sh | bash
+```
 
 See [ACCESS.md](ACCESS.md) for network access, the domain name and getting in from anywhere.
 

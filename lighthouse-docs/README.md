@@ -14,6 +14,14 @@ this fork; they stay at <https://github.com/paperclipai/paperclip> and <https://
 | [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) | Every file changed from upstream, and how to pull in Paperclip updates |
 | [DECISIONS.md](DECISIONS.md) | Why things were done this way, and what is still open |
 
+## The three one-liners
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh   | bash   # install
+curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/update-fork.sh    | bash   # update
+curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-fork.sh | bash   # uninstall
+```
+
 ## Status (as of 2026-12-03)
 
 Be honest about what has and has not been proven:

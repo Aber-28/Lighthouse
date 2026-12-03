@@ -4,6 +4,9 @@
 curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-fork.sh | bash
 ```
 
+To update instead of removing, see [UPDATE.md](UPDATE.md):
+`curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/update-fork.sh | bash`
+
 Look first, change nothing:
 
 ```sh
