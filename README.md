@@ -6,8 +6,8 @@
 - **One-line install and uninstall** for a home server, with Claude Code and Codex sign-in (no API keys):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/install-fork.sh | bash
-curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/uninstall-fork.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-fork.sh | bash
 ```
 
 Inside, the code, packages and commands are still called `paperclip` / `paperclipai`, so that updates from upstream stay easy to merge. Paperclip is © Paperclip Labs, Inc., used under the MIT licence (see `LICENSE`). Everything below is Paperclip's own README.

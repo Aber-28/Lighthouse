@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One-line uninstaller for Lighthouse (the Aber-28/paperclip fork of Paperclip). It undoes install-fork.sh.
+# One-line uninstaller for Lighthouse (the Aber-28/Lighthouse fork of Paperclip). It undoes install-fork.sh.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/uninstall-fork.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-fork.sh | bash
 #
 # It removes, in this order:
 #   1. the background service (so it no longer starts at boot)

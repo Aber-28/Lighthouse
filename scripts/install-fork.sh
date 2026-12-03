@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One-line installer for Lighthouse (the Aber-28/paperclip fork of Paperclip).
+# One-line installer for Lighthouse (the Aber-28/Lighthouse fork of Paperclip).
 #
-#   curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/install-fork.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh | bash
 #
 # What it does, in plain steps:
 #   1. Makes sure Node 24.11+ is installed (uses Paperclip's own installer for that).
@@ -12,7 +12,7 @@
 # Then open the address it prints and use the "Claude" or "Codex" sign-in buttons on the first screen.
 #
 # Options (or the same words as PAPERCLIP_FORK_* environment variables):
-#   --repo owner/name   GitHub repo to install      (default Aber-28/paperclip)
+#   --repo owner/name   GitHub repo to install      (default Aber-28/Lighthouse)
 #   --ref  name         branch, tag or commit       (default master)
 #   --bind loopback|lan|tailnet                     (default lan)
 #   --no-ai-apps        do not install the Claude Code and Codex apps
@@ -21,7 +21,7 @@
 #   -h, --help          show this help
 set -euo pipefail
 
-REPO="${PAPERCLIP_FORK_REPO:-Aber-28/paperclip}"
+REPO="${PAPERCLIP_FORK_REPO:-Aber-28/Lighthouse}"
 REF="${PAPERCLIP_FORK_REF:-master}"
 BIND="${PAPERCLIP_FORK_BIND:-lan}"
 AI_APPS=1
