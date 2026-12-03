@@ -31,7 +31,7 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | Installer asks about network access and the domain name | Paperclip rejects host names it does not know ("This hostname is not allowed"), so the installer allows this machine's IPs and names and the domain, then prints the full address |
 | Remove upstream docs and screenshots | Smaller, clearer fork. Files that code or tests read were kept. Upstream docs stay online |
 | Not exposing port 3100 to the internet | The login is the only protection and agents can run commands. Tailscale or a protected reverse proxy instead (see ACCESS.md) |
-| Name suggestions come from a built-in list, not from an AI | Works offline and needs no key, and the wizard runs before any model is connected. The cost: only titles in the list are understood |
+| Name suggestions come from a built-in list, not from an AI | Works offline and needs no key, and the wizard runs before any model is connected. The cost: only worlds and titles in the list are understood. Worlds are multi-select so a user can mix them |
 | The updater is the installer in `--update` mode | One set of prerequisite checks to maintain. The actual update is Paperclip's own `paperclipai update`, which backs up, restarts and rolls back by itself |
 | No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
 

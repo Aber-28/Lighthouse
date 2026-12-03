@@ -70,14 +70,16 @@ Do not publish it under the Paperclip name or logo. The logo files are still Pap
 
 ## Name suggestions in the setup wizard
 
-On the step where you name your first agent (the CEO), under the name field, a **Need a name?** row offers
-**Marvel, Films, Manga and Other**. Click a name to fill the field; the shuffle button shows others.
+On the step where you name your first agent (the CEO), under the name field, a **Need a name?** row shows 22 worlds
+you can tick, **several at once**, plus **Other**. Click a name to fill the field; the shuffle button shows others.
 
-- **Marvel / Films / Manga:** names from a built-in list, ordered by how well they fit the agent's role (the first agent
-  counts as CEO). You can also type titles to narrow it, for example `Harry Potter, Star Wars`.
-- **Other:** type titles separated by commas, for example `Star Trek, The Matrix`. Names come only from the titles we have in
-  the list: Marvel, Star Wars, The Lord of the Rings, Harry Potter, Star Trek, The Matrix, The Godfather, Back to the Future,
-  Studio Ghibli, One Piece, Naruto, Dragon Ball, Fullmetal Alchemist, Death Note, Attack on Titan. A title that is not in
-  the list is reported ("We do not have names for ...") and you can type a name yourself.
-- Built in, no network and no API key. To add a title or character, edit `ui/src/lib/agent-name-suggestions.ts`.
-- Suggestions follow the role when the role is set (`ceo`, `cto`, `engineer`, `security` and so on), so the same list can serve later agents.
+- **Worlds:** Marvel, DC, Disney, Pixar, Star Wars, Star Trek, The Lord of the Rings, Harry Potter, Game of Thrones,
+  Greek gods, Norse gods, Egyptian gods, Studio Ghibli, The Matrix, The Godfather, Back to the Future, One Piece, Naruto,
+  Dragon Ball, Fullmetal Alchemist, Death Note, Attack on Titan.
+- **Several worlds:** names take turns between the ticked worlds, so one world does not fill the list.
+- **Other:** type titles separated by commas, for example `Sherlock Holmes, Star Trek`. A title we have names for is added to the
+  ticked worlds. A title we do not have is reported ("We do not have names for ...") and you type a name yourself.
+- **Role:** names that fit the agent's role come first (the first agent counts as CEO). The same list gives engineers,
+  security, designers and so on, so it can serve later agents.
+- Built in, no network and no API key. To add a world or character, edit `ui/src/lib/agent-name-suggestions.ts`
+  (its test checks that every world has CEO names).
