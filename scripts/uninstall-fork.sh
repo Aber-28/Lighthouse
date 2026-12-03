@@ -12,7 +12,7 @@
 #
 # WARNING: step 5 signs Claude Code and Codex out for EVERY tool on this machine
 # (Lighthouse, scripts, your own terminal), not only Paperclip.
-# It leaves Node.js alone, because other things may use it.
+# Node.js is removed only if install-fork.sh put it in ~/.local itself; a Node you installed yourself is left alone.
 #
 # Options:
 #   --yes               do not ask, just do it (needed when there is no keyboard)
@@ -20,10 +20,11 @@
 #   --keep-data         keep ~/.paperclip (steps 3)
 #   --keep-ai-apps      keep the Claude Code and Codex apps (step 4)
 #   --keep-ai-config    keep the Claude Code and Codex settings and sign-ins (step 5)
+#   --keep-node         keep the Node.js that install-fork.sh installed
 #   -h, --help          show this help
 set -uo pipefail
 
-YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0
+YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 
@@ -34,6 +35,7 @@ while [ $# -gt 0 ]; do
     --keep-data) KEEP_DATA=1 ;;
     --keep-ai-apps) KEEP_APPS=1 ;;
     --keep-ai-config) KEEP_CONFIG=1 ;;
+    --keep-node) KEEP_NODE=1 ;;
     -h|--help) sed -n '2,24p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
   esac
@@ -128,4 +130,14 @@ else
   fi
 fi
 
-log "Done. Node.js was left installed. Open a new shell so your PATH is fresh."
+# Node.js, only if our installer put it there
+NODE_DIR="$HOME/.local/lib/nodejs"
+if [ -f "$NODE_DIR/.installed-by-lighthouse" ] && [ "$KEEP_NODE" != "1" ]; then
+  log "Removing the Node.js that the installer added"
+  for b in node npm npx; do
+    [ -L "$HOME/.local/bin/$b" ] && case "$(readlink "$HOME/.local/bin/$b")" in "$NODE_DIR"/*) safe_rm "$HOME/.local/bin/$b" ;; esac
+  done
+  safe_rm "$NODE_DIR"
+fi
+
+log "Done. Open a new shell so your PATH is fresh."

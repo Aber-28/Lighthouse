@@ -4,7 +4,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh | bash
 #
 # What it does, in plain steps:
-#   1. Makes sure Node 24.11+ is installed (uses Paperclip's own installer for that).
+#   0. Checks everything it needs (tools, disk space, memory, internet) and installs what is missing.
+#   1. Makes sure Node 24.11+ is installed (if not, puts Node 24 in ~/.local, no admin rights needed).
 #   2. Makes sure the Claude Code and Codex apps are installed (you sign in to them in the browser, no API keys).
 #   3. Installs THIS fork (not the public Paperclip) from GitHub.
 #   4. Runs first-time setup, reachable on your home network, and installs the background service
@@ -17,6 +18,7 @@
 #   --bind loopback|lan|tailnet                     (default lan)
 #   --no-ai-apps        do not install the Claude Code and Codex apps
 #   --no-service        do not install the background service
+#   --check             only check what is missing and say so; install nothing
 #   --min-free-gb N     free disk space needed in GB (default 6; use 0 to skip the check)
 #   -h, --help          show this help
 set -euo pipefail
@@ -26,8 +28,10 @@ REF="${PAPERCLIP_FORK_REF:-master}"
 BIND="${PAPERCLIP_FORK_BIND:-lan}"
 AI_APPS=1
 SERVICE=1
+CHECK_ONLY=0
 MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-6}"
-OFFICIAL_INSTALLER="https://paperclip.ing/install.sh"
+NODE_MIRROR="${PAPERCLIP_FORK_NODE_MIRROR:-https://nodejs.org/dist/latest-v24.x}"
+NPM_REGISTRY="https://registry.npmjs.org"
 
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
@@ -40,6 +44,7 @@ while [ $# -gt 0 ]; do
     --bind) [ $# -ge 2 ] || fail "--bind needs a value"; BIND="$2"; shift 2 ;;
     --no-ai-apps) AI_APPS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
+    --check) CHECK_ONLY=1; shift ;;
     --min-free-gb) [ $# -ge 2 ] || fail "--min-free-gb needs a value"; MIN_FREE_GB="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
@@ -59,7 +64,117 @@ node_ok() {
 
 export PATH="$HOME/.local/bin:$PATH"
 
-# 0. Enough disk space? (Node, the apps, the code and its packages need several GB.)
+
+# ---------- Prerequisites: check everything, install what is missing ----------
+PROBLEMS=0
+problem() { PROBLEM_LIST="${PROBLEM_LIST:-}  - $*"$'\n'; PROBLEMS=$((PROBLEMS + 1)); }
+
+if [ "$(uname -s)" != "Linux" ]; then
+  fail "This installer supports Linux (and WSL2). On macOS, install Node 24 with Homebrew and run: npx paperclipai@latest install --repo $REPO --ref $REF --yes"
+fi
+if ldd --version 2>&1 | grep -qi musl; then
+  fail "This system uses musl (for example Alpine Linux). Node 24 and Paperclip need a regular glibc system such as Debian or Ubuntu."
+fi
+
+# Which package manager, and how to get admin rights if needed
+PKG=""
+for m in apt-get dnf yum zypper pacman; do command -v "$m" >/dev/null 2>&1 && { PKG="$m"; break; }; done
+SUDO=""
+if [ "$(id -u)" -ne 0 ]; then command -v sudo >/dev/null 2>&1 && SUDO="sudo"; fi
+
+pkg_name() {  # command name -> package name for this system
+  case "$1" in
+    sha256sum) echo coreutils ;;
+    python3) [ "$PKG" = "pacman" ] && echo python || echo python3 ;;
+    *) echo "$1" ;;
+  esac
+}
+
+# 0a. Basic tools
+MISSING_CMDS=()
+for c in curl tar gzip sha256sum git python3 bash; do
+  command -v "$c" >/dev/null 2>&1 || MISSING_CMDS+=("$c")
+done
+[ -d /etc/ssl/certs ] || [ -f /etc/pki/tls/certs/ca-bundle.crt ] || MISSING_CMDS+=("ca-certificates")
+
+if [ "${#MISSING_CMDS[@]}" -gt 0 ]; then
+  PKGS=()
+  for c in "${MISSING_CMDS[@]}"; do PKGS+=("$(pkg_name "$c")"); done
+  if [ "$CHECK_ONLY" = "1" ]; then
+    problem "missing tools (the installer would install them): ${MISSING_CMDS[*]}"
+  else
+    log "Missing tools: ${MISSING_CMDS[*]}. Installing them now."
+    [ -n "$PKG" ] || fail "Missing tools (${MISSING_CMDS[*]}) and no package manager was found. Install them by hand and run this again."
+    if [ "$(id -u)" -ne 0 ] && [ -z "$SUDO" ]; then
+      fail "Missing tools (${MISSING_CMDS[*]}) and no admin rights (sudo). Ask an administrator to install: ${PKGS[*]}"
+    fi
+    case "$PKG" in
+      apt-get) $SUDO apt-get update -qq && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${PKGS[@]}" ;;
+      dnf|yum) $SUDO "$PKG" install -y -q "${PKGS[@]}" ;;
+      zypper)  $SUDO zypper --non-interactive install "${PKGS[@]}" ;;
+      pacman)  $SUDO pacman -Sy --noconfirm --needed "${PKGS[@]}" ;;
+    esac || fail "Could not install: ${PKGS[*]}. Install them by hand and run this again."
+    hash -r
+    for c in "${MISSING_CMDS[@]}"; do
+      [ "$c" = "ca-certificates" ] && continue
+      command -v "$c" >/dev/null 2>&1 || fail "$c is still missing after the install."
+    done
+  fi
+fi
+
+# 0b. Internet: every place this installer downloads from
+NEEDS_NODE_DL=0
+node_ok_pre() {
+  command -v node >/dev/null 2>&1 || return 1
+  local v major minor; v="$(node --version | sed 's/^v//')"; major="${v%%.*}"; minor="${v#*.}"; minor="${minor%%.*}"
+  [ "$major" -gt 24 ] || { [ "$major" -eq 24 ] && [ "$minor" -ge 11 ]; }
+}
+node_ok_pre || NEEDS_NODE_DL=1
+if command -v curl >/dev/null 2>&1; then
+  HOSTS="https://github.com https://codeload.github.com https://api.github.com $NPM_REGISTRY"
+  [ "$NEEDS_NODE_DL" = "1" ] && HOSTS="$HOSTS $NODE_MIRROR"
+  for h in $HOSTS; do
+    curl -fsS -m 15 -o /dev/null -I "$h" 2>/dev/null || curl -sS -m 15 -o /dev/null "$h" 2>/dev/null \
+      || problem "cannot reach $h (internet, DNS, proxy or firewall)"
+  done
+fi
+
+# 0c. Memory: the build needs a few GB (real memory plus swap)
+MEM_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
+SWAP_KB="$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
+TOTAL_MB=$(( (MEM_KB + SWAP_KB) / 1024 ))
+if [ "$TOTAL_MB" -gt 0 ] && [ "$TOTAL_MB" -lt 3000 ]; then
+  problem "only $TOTAL_MB MB of memory (including swap); building needs about 3000 MB. Add memory or a swap file."
+fi
+
+# 0d. A service needs the per-user systemd manager, and "linger" so it starts at boot
+if [ "$SERVICE" = "1" ]; then
+  if ! command -v systemctl >/dev/null 2>&1; then
+    problem "systemd was not found, so the background service cannot be installed (use --no-service to skip it)"
+  elif ! systemctl --user show-environment >/dev/null 2>&1; then
+    problem "no per-user systemd session. Log in with ssh or a normal console as this user, then run this again (or use --no-service)"
+  else
+    LINGER="$(loginctl show-user "$(id -un)" --property=Linger --value 2>/dev/null || echo unknown)"
+    if [ "$LINGER" = "no" ]; then
+      if [ "$CHECK_ONLY" = "1" ]; then problem "linger is off, so the service would not start after a reboot (the installer turns it on)"
+      else
+        log "Turning on linger so Lighthouse starts after a reboot"
+        loginctl enable-linger "$(id -un)" 2>/dev/null || { [ -n "$SUDO" ] && $SUDO loginctl enable-linger "$(id -un)"; } \
+          || log "Could not turn on linger. After a reboot, start it by logging in. To fix: sudo loginctl enable-linger $(id -un)"
+      fi
+    fi
+  fi
+fi
+
+# 0e. Things that are already there and may get in the way (a warning, not a stop)
+if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -qE '[:.]3100[[:space:]]'; then
+  log "Warning: something is already listening on port 3100 (maybe an older Paperclip). Stop it first, or Lighthouse will not start."
+fi
+if [ -d "$HOME/.paperclip" ]; then
+  log "Warning: $HOME/.paperclip already exists (an older Paperclip). Lighthouse will reuse its data and settings. To start clean, run the uninstaller first."
+fi
+
+# 0f. Enough disk space? (Node, the apps, the code and its packages need several GB.)
 case "$MIN_FREE_GB" in ''|*[!0-9]*) fail "--min-free-gb must be a whole number" ;; esac
 if [ "$MIN_FREE_GB" -gt 0 ]; then
   check_space() {  # $1 = folder, $2 = what it is for
@@ -78,15 +193,56 @@ if [ "$MIN_FREE_GB" -gt 0 ]; then
   check_space "${TMPDIR:-/tmp}" "temporary files"
 fi
 
-# 1. Node 24.11+ and the paperclipai command
-if node_ok && command -v paperclipai >/dev/null 2>&1; then
-  log "Node $(node --version) and paperclipai are already installed."
+if [ "$CHECK_ONLY" = "1" ]; then
+  if [ "$PROBLEMS" -gt 0 ]; then printf '[lighthouse] Check found %s problem(s):\n%s' "$PROBLEMS" "$PROBLEM_LIST"; exit 1; fi
+  log "Check passed. Everything needed is there (or the installer will add it)."; exit 0
+fi
+if [ "$PROBLEMS" -gt 0 ]; then
+  printf '[lighthouse] error: not ready to install. Fix this first, then run it again:\n%s' "$PROBLEM_LIST" >&2; exit 1
+fi
+
+# 1. Node 24.11+ (Paperclip's own installer refuses to install Node when piped, so we do it)
+install_node() {
+  [ "$(uname -s)" = "Linux" ] || fail "Node 24.11+ is needed. On this system, install it first (macOS: brew install node), then run this again."
+  command -v curl >/dev/null 2>&1 || fail "curl is needed."
+  command -v tar >/dev/null 2>&1 || fail "tar is needed."
+  command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is needed."
+  local arch tmp line file sha dest
+  case "$(uname -m)" in
+    x86_64|amd64) arch="x64" ;;
+    aarch64|arm64) arch="arm64" ;;
+    *) fail "No Node download for this processor ($(uname -m)). Install Node 24.11+ by hand." ;;
+  esac
+  tmp="$(mktemp -d)"
+  log "Downloading Node 24 (installed only for your user, in ~/.local)"
+  curl -fsSL "$NODE_MIRROR/SHASUMS256.txt" -o "$tmp/SHASUMS256.txt" || { rm -rf "$tmp"; fail "Could not download from $NODE_MIRROR. Check the internet connection."; }
+  line="$(grep -E "[[:space:]]node-v[0-9.]+-linux-$arch\.tar\.gz\$" "$tmp/SHASUMS256.txt" | head -n1)"
+  [ -n "$line" ] || { rm -rf "$tmp"; fail "Could not find a Node 24 download for linux-$arch."; }
+  sha="${line%% *}"; file="${line##* }"
+  curl -fsSL "$NODE_MIRROR/$file" -o "$tmp/$file" || { rm -rf "$tmp"; fail "Could not download $file."; }
+  (cd "$tmp" && printf '%s  %s\n' "$sha" "$file" | sha256sum -c - >/dev/null 2>&1) || { rm -rf "$tmp"; fail "The Node download did not match its checksum, so it was not used."; }
+  dest="$HOME/.local/lib/nodejs"
+  rm -rf "$dest"; mkdir -p "$dest" "$HOME/.local/bin"
+  tar -xzf "$tmp/$file" -C "$dest" --strip-components=1 || { rm -rf "$tmp"; fail "Could not unpack Node."; }
+  : > "$dest/.installed-by-lighthouse"
+  for b in node npm npx; do ln -sf "$dest/bin/$b" "$HOME/.local/bin/$b"; done
+  rm -rf "$tmp"; hash -r
+}
+
+if node_ok; then
+  log "Step 1 of 4: Node $(node --version) is already installed."
 else
-  log "Step 1 of 4: installing Node 24 and the Paperclip command (Paperclip's own installer)"
-  curl -fsSL "$OFFICIAL_INSTALLER" | bash -s -- --no-prompt --no-onboard
+  if command -v node >/dev/null 2>&1; then log "Step 1 of 4: Node $(node --version) is too old, Node 24.11 or newer is needed."
+  else log "Step 1 of 4: Node was not found."; fi
+  install_node
+fi
+node_ok || fail "Node 24.11 or newer is still not available (found: $(node --version 2>/dev/null || echo none)). Check that ~/.local/bin comes first in PATH."
+log "Using Node $(node --version) from $(command -v node)"
+if ! command -v corepack >/dev/null 2>&1; then
+  log "Adding corepack (needed to build)"
+  npm install -g --prefix "$HOME/.local" corepack || fail "Could not install corepack."
   hash -r
 fi
-node_ok || fail "Node 24.11 or newer is still missing. Open a new shell and run this again."
 
 # 2. Claude Code and Codex apps (sign-in only, no API keys)
 if [ "$AI_APPS" = "1" ]; then
@@ -107,7 +263,9 @@ fi
 
 # 3. This fork, from GitHub
 log "Step 3 of 4: installing $REPO ($REF)"
-paperclipai install --repo "$REPO" --ref "$REF" --yes
+npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes
+hash -r
+command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"
 
 # 4. First-time setup and the background service
 log "Step 4 of 4: first-time setup (reachable as: $BIND)"
