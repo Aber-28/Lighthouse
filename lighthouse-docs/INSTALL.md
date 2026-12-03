@@ -53,7 +53,7 @@ and `codex --version`. You sign in later in the browser. No API keys.
 **Step 4, Lighthouse.** Runs `npx paperclipai@latest install --repo Aber-28/Lighthouse --ref master --yes`, which
 downloads this repository and builds it on the machine. This is the long step (several minutes).
 
-**Step 5, first-time setup.** Runs `paperclipai onboard --yes --bind lan --install-service`: reachable on your home
+**Step 5, first-time setup.** Asks "Will Lighthouse be opened from other computers on your network?" (default yes; skipped when you pass `--bind`). Then runs `paperclipai onboard --yes --bind lan --install-service`: reachable on your home
 network, and a background service that starts after a reboot.
 
 ## Options
@@ -75,7 +75,7 @@ Pass options through the pipe like this: `curl ... | bash -s -- --no-service --b
 
 ## First run
 
-1. Open `http://<the machine's address>:3100` (Paperclip's default port).
+1. Open the address the installer prints at the end, for example `http://192.168.1.50:3100`. If you chose network access, the installer has already allowed this machine's IPs and names. For another name run `paperclipai allowed-hostname <name> && paperclipai service restart`.
 2. A new install waits for its first admin. Follow the screen to claim it and set your login.
 3. On the setup screen, click the **Claude** or **Codex** tile and sign in through the browser.
 4. Hire an agent and give it a small task.

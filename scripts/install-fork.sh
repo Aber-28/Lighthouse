@@ -36,6 +36,7 @@ main() {
 REPO="${PAPERCLIP_FORK_REPO:-Aber-28/Lighthouse}"
 REF="${PAPERCLIP_FORK_REF:-master}"
 BIND="${PAPERCLIP_FORK_BIND:-lan}"
+BIND_SET="${PAPERCLIP_FORK_BIND:+1}"
 AI_APPS=1
 SERVICE=1
 CHECK_ONLY=0
@@ -61,7 +62,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --repo) [ $# -ge 2 ] || fail "--repo needs a value"; REPO="$2"; shift 2 ;;
     --ref)  [ $# -ge 2 ] || fail "--ref needs a value";  REF="$2";  shift 2 ;;
-    --bind) [ $# -ge 2 ] || fail "--bind needs a value"; BIND="$2"; shift 2 ;;
+    --bind) [ $# -ge 2 ] || fail "--bind needs a value"; BIND="$2"; BIND_SET=1; shift 2 ;;
     --no-ai-apps) AI_APPS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
     --check) CHECK_ONLY=1; shift ;;
@@ -361,12 +362,56 @@ hash -r
 command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"
 
 # 5. First-time setup and the background service
+# Who will open it? Ask when we can (the script itself arrives on stdin, so ask through the terminal).
+if [ -z "${BIND_SET:-}" ] && [ "$CHECK_ONLY" != "1" ] && { true </dev/tty; } 2>/dev/null; then
+  printf '\nWill Lighthouse be opened from OTHER computers on your network (not only this one)? [Y/n] ' >/dev/tty
+  read -r ANSWER </dev/tty || ANSWER=""
+  case "$ANSWER" in n|N|no|NO|No) BIND=loopback ;; *) BIND=lan ;; esac
+fi
+
 log "Step 5 of 5: first-time setup (reachable as: $BIND)"
 ARGS=(onboard --yes --bind "$BIND")
 if [ "$SERVICE" = "1" ]; then ARGS+=(--install-service); else ARGS+=(--no-install-service); fi
 paperclipai "${ARGS[@]}" </dev/null
 
-log "Done. Open the address shown above, then click Claude or Codex to sign in."
+# Paperclip only answers to host names it knows. Allow this machine's addresses, so the page opens
+# from other computers ("This hostname is not allowed for this Paperclip instance" otherwise).
+PORT=3100
+CFG=$(ls -1 "$HOME"/.paperclip/instances/*/config.json 2>/dev/null | head -n 1 || true)
+if [ -n "$CFG" ]; then
+  P=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("server",{}).get("port",""))' "$CFG" 2>/dev/null || true)
+  [ -n "$P" ] && PORT="$P"
+fi
+
+URLS=()
+if [ "$BIND" = "lan" ]; then
+  HOSTS=()
+  for IP in $(hostname -I 2>/dev/null || true); do
+    case "$IP" in *:*|169.254.*|172.17.*|172.18.*|172.19.*) continue ;; esac   # skip IPv6, link-local, Docker
+    HOSTS+=("$IP")
+  done
+  SHORT=$(hostname -s 2>/dev/null || true)
+  [ -n "$SHORT" ] && HOSTS+=("$SHORT" "$SHORT.local")
+  FQDN=$(hostname -f 2>/dev/null || true)
+  [ -n "$FQDN" ] && [ "$FQDN" != "$SHORT" ] && HOSTS+=("$FQDN")
+  for H in "${HOSTS[@]}"; do
+    paperclipai allowed-hostname "$H" </dev/null >/dev/null 2>&1 || true
+  done
+  if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
+  for H in "${HOSTS[@]}"; do URLS+=("http://$H:$PORT"); done
+else
+  URLS+=("http://localhost:$PORT")
+fi
+
+log "Done."
+printf '\n  Open Lighthouse here:\n'
+for U in "${URLS[@]}"; do printf '    %s\n' "$U"; done
+if [ "$BIND" = "lan" ]; then
+  printf '\n  Use the first address (the IP number) from any computer on your network.\n'
+  printf '  A different name (for example one set in your router or reverse proxy) must be allowed first:\n'
+  printf '    paperclipai allowed-hostname <name> && paperclipai service restart\n'
+fi
+printf '\n  Then log in, click Claude or Codex, and sign in through the browser.\n'
 }
 
 main "$@"

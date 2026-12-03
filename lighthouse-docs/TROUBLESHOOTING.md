@@ -21,6 +21,7 @@ Problems we actually hit while building the installer. Start with `--check`: it 
 | `Warning: only N MB of memory` | Under 2 GB including swap, the figure Paperclip's docs give for getting started | Only a warning. If the build is killed (`Killed`, exit 137), add a swap file |
 | `Command failed: npm pack ... workspace-package-N` then `bash: ../scripts/prepare-server-ui-dist.sh: No such file or directory` (exit 127) | Paperclip's published installer runs `npm pack` on a temporary copy of the server package, which runs its `prepack` script there, where the repo's `scripts/` folder does not exist | Fixed in `scripts/prepare-bundled-package.mjs`: for GitHub installs the staged copy no longer carries the pack-time scripts |
 | `npm error notarget No matching version found for @paperclipai/plugin-sdk@0.3.1` | Workspace packages have different versions, and the staged server package asked for all of them at its own version | Fixed in `scripts/prepare-bundled-package.mjs` (`readWorkspaceVersions`) |
+| `This hostname is not allowed for this Paperclip instance` | Paperclip only answers to host names it knows. The address you typed (an IP or name) is not on its list | Fixed in the installer: it allows this machine's IPs and names and prints the full address. For another name: `paperclipai allowed-hostname <name> && paperclipai service restart` |
 | `Missing tools ... and no admin rights (sudo)` | The installer cannot install packages without `sudo` | Ask an administrator to install the packages it lists, or add `sudo` for your user |
 
 ## Clear a failed attempt
