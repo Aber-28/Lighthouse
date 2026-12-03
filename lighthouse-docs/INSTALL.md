@@ -65,11 +65,12 @@ network, and a background service that starts after a reboot.
 | `--bind loopback\|lan\|tailnet` | Who can reach it | `lan` |
 | `--no-ai-apps` | Do not install Claude Code and Codex | off |
 | `--no-service` | Do not install the background service | off |
+| `--fqdn name` | Domain name you open it with (asked if omitted; Enter skips). It is allowed and printed first | none |
 | `--check` | Only report what is missing; install nothing | off |
 | `--min-free-gb N` | Free space needed in your home folder (`/tmp` needs at most 2). `0` skips the check | `15` |
 
 Each can also be set with an environment variable: `PAPERCLIP_FORK_REPO`, `PAPERCLIP_FORK_REF`,
-`PAPERCLIP_FORK_BIND`, `PAPERCLIP_FORK_MIN_FREE_GB`, and `PAPERCLIP_FORK_NODE_MIRROR` (for testing).
+`PAPERCLIP_FORK_BIND`, `PAPERCLIP_FORK_FQDN`, `PAPERCLIP_FORK_MIN_FREE_GB`, and `PAPERCLIP_FORK_NODE_MIRROR` (for testing).
 
 Pass options through the pipe like this: `curl ... | bash -s -- --no-service --bind loopback`.
 

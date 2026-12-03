@@ -24,6 +24,7 @@
 #   --bind loopback|lan|tailnet                     (default lan)
 #   --no-ai-apps        do not install the Claude Code and Codex apps
 #   --no-service        do not install the background service
+#   --fqdn name         domain name you open it with (for example lighthouse.example.com); asked if omitted
 #   --check             only check what is missing and say so; install nothing
 #   --min-free-gb N     free disk space needed in GB (default 15; use 0 to skip the check)
 #   -h, --help          show this help
@@ -37,6 +38,7 @@ REPO="${PAPERCLIP_FORK_REPO:-Aber-28/Lighthouse}"
 REF="${PAPERCLIP_FORK_REF:-master}"
 BIND="${PAPERCLIP_FORK_BIND:-lan}"
 BIND_SET="${PAPERCLIP_FORK_BIND:+1}"
+FQDN_NAME="${PAPERCLIP_FORK_FQDN:-}"
 AI_APPS=1
 SERVICE=1
 CHECK_ONLY=0
@@ -65,6 +67,7 @@ while [ $# -gt 0 ]; do
     --bind) [ $# -ge 2 ] || fail "--bind needs a value"; BIND="$2"; BIND_SET=1; shift 2 ;;
     --no-ai-apps) AI_APPS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
+    --fqdn) [ $# -ge 2 ] || fail "--fqdn needs a value"; FQDN_NAME="$2"; shift 2 ;;
     --check) CHECK_ONLY=1; shift ;;
     --min-free-gb) [ $# -ge 2 ] || fail "--min-free-gb needs a value"; MIN_FREE_GB="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -368,6 +371,12 @@ if [ -z "${BIND_SET:-}" ] && [ "$CHECK_ONLY" != "1" ] && { true </dev/tty; } 2>/
   read -r ANSWER </dev/tty || ANSWER=""
   case "$ANSWER" in n|N|no|NO|No) BIND=loopback ;; *) BIND=lan ;; esac
 fi
+if [ "$BIND" = "lan" ] && [ -z "$FQDN_NAME" ] && [ "$CHECK_ONLY" != "1" ] && { true </dev/tty; } 2>/dev/null; then
+  printf 'Do you open it with a domain name (for example lighthouse.example.com)? Type it, or press Enter to skip: ' >/dev/tty
+  read -r FQDN_NAME </dev/tty || FQDN_NAME=""
+fi
+FQDN_NAME=$(printf '%s' "$FQDN_NAME" | sed -e 's#^[a-zA-Z]*://##' -e 's#[/:].*$##' | tr 'A-Z' 'a-z')
+case "$FQDN_NAME" in *[!a-z0-9.-]*) fail "That domain name has odd characters: $FQDN_NAME" ;; esac
 
 log "Step 5 of 5: first-time setup (reachable as: $BIND)"
 ARGS=(onboard --yes --bind "$BIND")
@@ -394,11 +403,13 @@ if [ "$BIND" = "lan" ]; then
   [ -n "$SHORT" ] && HOSTS+=("$SHORT" "$SHORT.local")
   FQDN=$(hostname -f 2>/dev/null || true)
   [ -n "$FQDN" ] && [ "$FQDN" != "$SHORT" ] && HOSTS+=("$FQDN")
+  [ -n "$FQDN_NAME" ] && HOSTS=("$FQDN_NAME" "${HOSTS[@]}")
   for H in "${HOSTS[@]}"; do
     paperclipai allowed-hostname "$H" </dev/null >/dev/null 2>&1 || true
   done
   if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
-  for H in "${HOSTS[@]}"; do URLS+=("http://$H:$PORT"); done
+  [ -n "$FQDN_NAME" ] && URLS+=("https://$FQDN_NAME   (through your reverse proxy; http://$FQDN_NAME:$PORT if there is none)")
+  for H in "${HOSTS[@]}"; do [ "$H" = "$FQDN_NAME" ] || URLS+=("http://$H:$PORT"); done
 else
   URLS+=("http://localhost:$PORT")
 fi
@@ -407,7 +418,7 @@ log "Done."
 printf '\n  Open Lighthouse here:\n'
 for U in "${URLS[@]}"; do printf '    %s\n' "$U"; done
 if [ "$BIND" = "lan" ]; then
-  printf '\n  Use the first address (the IP number) from any computer on your network.\n'
+  printf '\n  Computers on your network can use the IP address. The domain needs DNS (and your reverse proxy) pointing at this machine.\n'
   printf '  A different name (for example one set in your router or reverse proxy) must be allowed first:\n'
   printf '    paperclipai allowed-hostname <name> && paperclipai service restart\n'
 fi
