@@ -31,10 +31,12 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | Installer asks about network access and the domain name | Paperclip rejects host names it does not know ("This hostname is not allowed"), so the installer allows this machine's IPs and names and the domain, then prints the full address |
 | Remove upstream docs and screenshots | Smaller, clearer fork. Files that code or tests read were kept. Upstream docs stay online |
 | Not exposing port 3100 to the internet | The login is the only protection and agents can run commands. Tailscale or a protected reverse proxy instead (see ACCESS.md) |
+| Name suggestions come from a built-in list, not from an AI | Works offline and needs no key, and the wizard runs before any model is connected. The cost: only titles in the list are understood |
 | No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
 
 ## Open questions
 
+- Name suggestions: should unknown titles in "Other" be answered by an AI once a model is connected? Not built.
 - Has a clean uninstall + fresh install been run with the latest scripts? Not yet.
 - Tailscale choice in the installer, and wildcard host names (`192.168.*`)? Offered, not built.
 - Does Codex run commands on the target machine? Unknown (the old Lighthouse could not).

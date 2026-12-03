@@ -129,6 +129,7 @@ function resolveOnboardingConnectCta(input: {
 }
 import { secretsApi } from "../api/secrets";
 import { Label } from "./ui/label";
+import { AgentNameSuggester } from "./onboarding/AgentNameSuggester";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { useLocation, useNavigate, useParams } from "@/lib/router";
@@ -3562,6 +3563,8 @@ function OnboardingWizardInner({
                       }}
                       autoFocus
                     />
+                    {/* Lighthouse: name ideas by theme (Marvel, Films, Manga, Other) and role. */}
+                    <AgentNameSuggester role={agentRole} onPick={setAgentName} />
                   </div>
                 </motion.div>
               )}

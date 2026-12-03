@@ -11,6 +11,7 @@ upstream commit `0208bbfb`. Compared with it, exactly these files differ:
 | `ui/public/site.webmanifest` | App name and short name say "Lighthouse" |
 | `README.md` | Replaced by a short Lighthouse README (Paperclip's long README and its images were removed) |
 | `scripts/build-npm.sh`, `scripts/prepare-bundled-package.mjs` | GitHub-install fixes: copy skills, build the UI, drop pack-time scripts, use each workspace package's real version |
+| `ui/src/lib/agent-name-suggestions.ts` (+ test), `ui/src/components/onboarding/AgentNameSuggester.tsx`, `ui/src/components/OnboardingWizard.tsx` | New: name ideas for the first agent in the setup wizard (3 added lines in the wizard) |
 | `package.json` | Removed the `docs:dev` script (its `docs/` site is gone) |
 | `scripts/install-fork.sh` | New: the one-line installer |
 | `scripts/uninstall-fork.sh` | New: the one-line uninstaller |
@@ -65,3 +66,17 @@ update the script.
 
 Paperclip is © Paperclip Labs, Inc. under the MIT licence (`LICENSE`). Keep that notice if you share this fork.
 Do not publish it under the Paperclip name or logo. The logo files are still Paperclip's.
+
+## Name suggestions in the setup wizard
+
+On the step where you name your first agent (the CEO), under the name field, a **Need a name?** row offers
+**Marvel, Films, Manga and Other**. Click a name to fill the field; the shuffle button shows others.
+
+- **Marvel / Films / Manga:** names from a built-in list, ordered by how well they fit the agent's role (the first agent
+  counts as CEO). You can also type titles to narrow it, for example `Harry Potter, Star Wars`.
+- **Other:** type titles separated by commas, for example `Star Trek, The Matrix`. Names come only from the titles we have in
+  the list: Marvel, Star Wars, The Lord of the Rings, Harry Potter, Star Trek, The Matrix, The Godfather, Back to the Future,
+  Studio Ghibli, One Piece, Naruto, Dragon Ball, Fullmetal Alchemist, Death Note, Attack on Titan. A title that is not in
+  the list is reported ("We do not have names for ...") and you can type a name yourself.
+- Built in, no network and no API key. To add a title or character, edit `ui/src/lib/agent-name-suggestions.ts`.
+- Suggestions follow the role when the role is set (`ceo`, `cto`, `engineer`, `security` and so on), so the same list can serve later agents.
