@@ -225,20 +225,23 @@ fi
 # 0f. Enough disk space? (Node, the apps, the code and its packages need several GB.)
 case "$MIN_FREE_GB" in ''|*[!0-9]*) fail "--min-free-gb must be a whole number" ;; esac
 if [ "$MIN_FREE_GB" -gt 0 ]; then
-  check_space() {  # $1 = folder, $2 = what it is for
+  check_space() {  # $1 = folder, $2 = what it is for, $3 = GB needed there
     local free_kb free_gb
     free_kb="$(df -Pk "$1" 2>/dev/null | awk 'NR==2 {print $4}' || true)"
     [ -n "$free_kb" ] || return 0
     free_gb=$((free_kb / 1024 / 1024))
-    if [ "$free_gb" -lt "$MIN_FREE_GB" ]; then
-      printf '[lighthouse] error: only %s GB free for %s (%s), and about %s GB is needed.\n' "$free_gb" "$2" "$1" "$MIN_FREE_GB" >&2
+    if [ "$free_gb" -lt "$3" ]; then
+      printf '[lighthouse] error: only %s GB free for %s (%s), and about %s GB is needed.\n' "$free_gb" "$2" "$1" "$3" >&2
       printf '[lighthouse] See what is using space: df -h   and   du -xh --max-depth=1 ~ | sort -h | tail\n' >&2
       printf '[lighthouse] Free some space or make the disk bigger, then run this again. To skip this check: --min-free-gb 0\n' >&2
       exit 1
     fi
   }
-  check_space "$HOME" "your home folder"
-  check_space "${TMPDIR:-/tmp}" "temporary files"
+  # The build (Node packages, Rust) lives in your home folder, so that is where the full amount is needed.
+  # /tmp only holds small downloads, so it needs far less (and is often a small separate disk).
+  TMP_NEED=2; [ "$MIN_FREE_GB" -lt "$TMP_NEED" ] && TMP_NEED="$MIN_FREE_GB"
+  check_space "$HOME" "your home folder" "$MIN_FREE_GB"
+  check_space "${TMPDIR:-/tmp}" "temporary files" "$TMP_NEED"
 fi
 
 if [ "$CHECK_ONLY" = "1" ]; then
