@@ -4,7 +4,9 @@
 
 export type SuggestionRole =
   | "ceo" | "cto" | "cmo" | "cfo" | "security" | "engineer"
-  | "designer" | "pm" | "qa" | "devops" | "researcher" | "general";
+  | "designer" | "pm" | "qa" | "devops" | "researcher" | "general"
+  /** Any role: every character fits (for agents added after the first, when no role is chosen yet). */
+  | "any";
 
 export interface Character {
   name: string;
@@ -268,6 +270,7 @@ export const FRANCHISES: Franchise[] = [
 /** The first agent is the company's leader, so "general" suggests CEO-style names. */
 export function toSuggestionRole(role: string | undefined | null): SuggestionRole {
   const r = (role ?? "").trim().toLowerCase();
+  if (r === "any") return "any";
   const known: SuggestionRole[] = ["ceo", "cto", "cmo", "cfo", "security", "engineer", "designer", "pm", "qa", "devops", "researcher"];
   return (known as string[]).includes(r) ? (r as SuggestionRole) : "ceo";
 }
@@ -339,7 +342,7 @@ export function suggestNames(input: SuggestInput, shuffle: (n: number) => number
   const scored: Array<Suggestion & { score: number }> = [];
   for (const f of pool) {
     f.characters.forEach((c) => {
-      const idx = c.roles.indexOf(role);
+      const idx = role === "any" ? 0 : c.roles.indexOf(role);
       if (idx === -1) return;
       scored.push({ name: c.name, from: f.title, fit: idx === 0 ? "best" : "good", score: (idx === 0 ? 0 : 1) + shuffle(scored.length) * 0.5 });
     });

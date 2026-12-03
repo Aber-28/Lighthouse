@@ -19,6 +19,7 @@ import { getAdapterDisplay } from "@/adapters/adapter-display-registry";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { AgentNameSuggester } from "../onboarding/AgentNameSuggester";
 import {
   Dialog,
   DialogContent,
@@ -78,6 +79,13 @@ export function AgentBasicsDialog({
     enabled: open,
   });
   const [name, setName] = useState(initialName);
+  // Lighthouse: name ideas. The first agent of a company is its CEO; later agents have no role yet, so any name fits.
+  const existingAgents = useQuery({
+    queryKey: queryKeys.agents.list(companyId ?? "none"),
+    queryFn: () => agentsApi.list(companyId!),
+    enabled: open && Boolean(companyId),
+  });
+  const suggestionRole = existingAgents.data && existingAgents.data.some(a => a.id !== setupId.current && a.status !== "terminated") ? "any" : "ceo";
   const [adapterType, setAdapterType] = useState(initialAdapter);
   const [step, setStep] = useState<"name" | "adapter">(setupAgentId ? "adapter" : "name");
   const adaptersQuery = useQuery({
@@ -246,6 +254,7 @@ export function AgentBasicsDialog({
                   onChange={(event) => setName(event.target.value)}
                   className="h-12 text-base"
                 />
+                <AgentNameSuggester role={suggestionRole} onPick={setName} />
                 {onInvite && (
                   <Button
                     type="button"

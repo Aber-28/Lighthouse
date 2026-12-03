@@ -44,6 +44,14 @@ describe("agent name suggestions", () => {
     expect(r.unknownTitles).toEqual(["Zorblax"]);
   });
 
+  it("suggests names of any role for agents added after the first", () => {
+    expect(toSuggestionRole("any")).toBe("any");
+    const names = suggestNames({ worlds: ["marvel"], role: "any", limit: 30 }).suggestions.map((s) => s.name);
+    expect(names).toContain("Nick Fury");
+    expect(names).toContain("Shuri");
+    expect(names).toContain("Okoye");
+  });
+
   it("returns nothing when nothing is chosen", () => {
     expect(suggestNames({ role: "ceo" }).suggestions).toEqual([]);
   });

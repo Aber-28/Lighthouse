@@ -11,7 +11,7 @@ upstream commit `0208bbfb`. Compared with it, exactly these files differ:
 | `ui/public/site.webmanifest` | App name and short name say "Lighthouse" |
 | `README.md` | Replaced by a short Lighthouse README (Paperclip's long README and its images were removed) |
 | `scripts/build-npm.sh`, `scripts/prepare-bundled-package.mjs` | GitHub-install fixes: copy skills, build the UI, drop pack-time scripts, use each workspace package's real version |
-| `ui/src/lib/agent-name-suggestions.ts` (+ test), `ui/src/components/onboarding/AgentNameSuggester.tsx`, `ui/src/components/OnboardingWizard.tsx` | New: name ideas for the first agent in the setup wizard (3 added lines in the wizard) |
+| `ui/src/lib/agent-name-suggestions.ts` (+ test), `ui/src/components/onboarding/AgentNameSuggester.tsx`, `ui/src/components/OnboardingWizard.tsx`, `ui/src/components/new-agent/AgentBasicsDialog.tsx` | New: name ideas in the setup wizard and in the **New agent** dialog (a few added lines in each) |
 | `package.json` | Removed the `docs:dev` script (its `docs/` site is gone) |
 | `scripts/install-fork.sh` | New: the one-line installer |
 | `scripts/uninstall-fork.sh` | New: the one-line uninstaller |
@@ -72,9 +72,11 @@ update the script.
 Paperclip is © Paperclip Labs, Inc. under the MIT licence (`LICENSE`). Keep that notice if you share this fork.
 Do not publish it under the Paperclip name or logo. The logo files are still Paperclip's.
 
-## Name suggestions in the setup wizard
+## Name suggestions (setup wizard and New agent)
 
-On the step where you name your first agent (the CEO), under the name field, a **Need a name?** row shows 22 worlds
+The same **Need a name?** row appears in two places: the setup wizard, and the **New agent** dialog in the main app (under
+"Agent name"). In the wizard the first agent is the CEO. In the New agent dialog, the first agent of a company also gets CEO-style names;
+for later agents no role is chosen yet, so names of any role are offered. Under the name field, a **Need a name?** row shows 22 worlds
 you can tick, **several at once**, plus **Other**. Click a name to fill the field; the shuffle button shows others.
 
 - **Worlds:** Marvel, DC, Disney, Pixar, Star Wars, Star Trek, The Lord of the Rings, Harry Potter, Game of Thrones,
@@ -87,3 +89,4 @@ you can tick, **several at once**, plus **Other**. Click a name to fill the fiel
   security, designers and so on, so it can serve later agents.
 - Built in, no network and no API key. To add a world or character, edit `ui/src/lib/agent-name-suggestions.ts`
   (its test checks that every world has CEO names).
+- Both screens use one component (`AgentNameSuggester`), so a change to the list or the buttons applies to both.
