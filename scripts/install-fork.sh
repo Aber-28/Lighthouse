@@ -23,6 +23,10 @@
 #   -h, --help          show this help
 set -euo pipefail
 
+# Everything runs inside main(), which bash reads completely before running it. When this script
+# arrives through `curl | bash`, a program that reads its input can no longer swallow the rest of the script.
+main() {
+
 REPO="${PAPERCLIP_FORK_REPO:-Aber-28/Lighthouse}"
 REF="${PAPERCLIP_FORK_REF:-master}"
 BIND="${PAPERCLIP_FORK_BIND:-lan}"
@@ -240,7 +244,7 @@ node_ok || fail "Node 24.11 or newer is still not available (found: $(node --ver
 log "Using Node $(node --version) from $(command -v node)"
 if ! command -v corepack >/dev/null 2>&1; then
   log "Adding corepack (needed to build)"
-  npm install -g --prefix "$HOME/.local" corepack || fail "Could not install corepack."
+  npm install -g --prefix "$HOME/.local" corepack </dev/null || fail "Could not install corepack."
   hash -r
 fi
 
@@ -250,20 +254,24 @@ if [ "$AI_APPS" = "1" ]; then
   mkdir -p "$HOME/.local/bin"
   if ! command -v claude >/dev/null 2>&1; then
     log "Installing Claude Code"
-    npm install -g --prefix "$HOME/.local" @anthropic-ai/claude-code || log "Could not install Claude Code. Install it by hand later."
+    npm install -g --prefix "$HOME/.local" --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code </dev/null || log "Could not install Claude Code. Install it by hand later."
   fi
   if ! command -v codex >/dev/null 2>&1; then
     log "Installing Codex"
-    npm install -g --prefix "$HOME/.local" @openai/codex || log "Could not install Codex. Install it by hand later."
+    npm install -g --prefix "$HOME/.local" @openai/codex </dev/null || log "Could not install Codex. Install it by hand later."
   fi
   hash -r
+  for app in claude codex; do
+    if "$app" --version </dev/null >/dev/null 2>&1; then log "$app works: $("$app" --version </dev/null 2>&1 | head -n1)"
+    else log "Warning: $app is installed but did not run. Try: $app --version"; fi
+  done
 else
   log "Step 2 of 4: skipped (--no-ai-apps)"
 fi
 
 # 3. This fork, from GitHub
 log "Step 3 of 4: installing $REPO ($REF)"
-npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes
+npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes </dev/null
 hash -r
 command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"
 
@@ -271,6 +279,9 @@ command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the pap
 log "Step 4 of 4: first-time setup (reachable as: $BIND)"
 ARGS=(onboard --yes --bind "$BIND")
 if [ "$SERVICE" = "1" ]; then ARGS+=(--install-service); else ARGS+=(--no-install-service); fi
-paperclipai "${ARGS[@]}"
+paperclipai "${ARGS[@]}" </dev/null
 
 log "Done. Open the address shown above, then click Claude or Codex to sign in."
+}
+
+main "$@"

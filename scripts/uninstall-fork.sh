@@ -24,6 +24,10 @@
 #   -h, --help          show this help
 set -uo pipefail
 
+# Everything runs inside main(), which bash reads completely before running it. When this script
+# arrives through `curl | bash`, a program that reads its input can no longer swallow the rest of the script.
+main() {
+
 YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
@@ -73,7 +77,7 @@ confirm "Continue?" || { log "Cancelled. Nothing was removed."; exit 0; }
 if command -v paperclipai >/dev/null 2>&1; then
   log "Step 1 of 5: removing the background service"
   if [ "$DRY" = "1" ]; then log "[dry run] would run: paperclipai service uninstall"
-  else paperclipai service uninstall || log "The service command failed. Trying by hand."; fi
+  else paperclipai service uninstall </dev/null || log "The service command failed. Trying by hand."; fi
 else
   log "Step 1 of 5: paperclipai command not found, checking for the service by hand"
 fi
@@ -89,7 +93,7 @@ fi
 log "Step 2 of 5: removing the Paperclip command"
 if command -v paperclipai >/dev/null 2>&1; then
   if [ "$DRY" = "1" ]; then log "[dry run] would run: paperclipai uninstall"
-  else paperclipai uninstall || log "paperclipai uninstall failed; the files are removed below anyway."; fi
+  else paperclipai uninstall </dev/null || log "paperclipai uninstall failed; the files are removed below anyway."; fi
 fi
 safe_rm "$HOME/.local/bin/paperclipai"
 safe_rm "$HOME/.local/bin/pc"
@@ -109,7 +113,7 @@ else
   log "Step 4 of 5: removing the Claude Code and Codex apps from ~/.local"
   if [ "$DRY" = "1" ]; then log "[dry run] would run: npm uninstall -g --prefix ~/.local @anthropic-ai/claude-code @openai/codex"
   elif command -v npm >/dev/null 2>&1; then
-    npm uninstall -g --prefix "$HOME/.local" @anthropic-ai/claude-code @openai/codex >/dev/null 2>&1 \
+    npm uninstall -g --prefix "$HOME/.local" @anthropic-ai/claude-code @openai/codex </dev/null >/dev/null 2>&1 \
       && log "Removed the apps" || log "Nothing to remove, or npm could not remove them."
   fi
 fi
@@ -141,3 +145,6 @@ if [ -f "$NODE_DIR/.installed-by-lighthouse" ] && [ "$KEEP_NODE" != "1" ]; then
 fi
 
 log "Done. Open a new shell so your PATH is fresh."
+}
+
+main "$@"
