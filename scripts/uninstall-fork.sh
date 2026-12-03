@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-line uninstaller for this fork (Aber-28/paperclip). It undoes install-fork.sh.
+# One-line uninstaller for Lighthouse (the Aber-28/paperclip fork of Paperclip). It undoes install-fork.sh.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/uninstall-fork.sh | bash
 #
@@ -24,8 +24,8 @@
 set -uo pipefail
 
 YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0
-log()  { printf '[paperclip-fork] %s\n' "$*"; }
-fail() { printf '[paperclip-fork] error: %s\n' "$*" >&2; exit 1; }
+log()  { printf '[lighthouse] %s\n' "$*"; }
+fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -63,7 +63,7 @@ confirm() {
   [ "$answer" = "yes" ]
 }
 
-log "This will remove Paperclip (this fork) from the account of $(id -un) on this machine."
+log "This will remove Lighthouse (Paperclip fork) from the account of $(id -un) on this machine."
 [ "$DRY" = "1" ] && log "Dry run: nothing will be changed."
 confirm "Continue?" || { log "Cancelled. Nothing was removed."; exit 0; }
 

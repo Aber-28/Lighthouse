@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-line installer for this fork (Aber-28/paperclip).
+# One-line installer for Lighthouse (the Aber-28/paperclip fork of Paperclip).
 #
 #   curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/install-fork.sh | bash
 #
@@ -29,8 +29,8 @@ SERVICE=1
 MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-6}"
 OFFICIAL_INSTALLER="https://paperclip.ing/install.sh"
 
-log()  { printf '[paperclip-fork] %s\n' "$*"; }
-fail() { printf '[paperclip-fork] error: %s\n' "$*" >&2; exit 1; }
+log()  { printf '[lighthouse] %s\n' "$*"; }
+fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 usage() { sed -n '2,22p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || true; }
 
 while [ $# -gt 0 ]; do
@@ -68,9 +68,9 @@ if [ "$MIN_FREE_GB" -gt 0 ]; then
     [ -n "$free_kb" ] || return 0
     free_gb=$((free_kb / 1024 / 1024))
     if [ "$free_gb" -lt "$MIN_FREE_GB" ]; then
-      printf '[paperclip-fork] error: only %s GB free for %s (%s), and about %s GB is needed.\n' "$free_gb" "$2" "$1" "$MIN_FREE_GB" >&2
-      printf '[paperclip-fork] See what is using space: df -h   and   du -xh --max-depth=1 ~ | sort -h | tail\n' >&2
-      printf '[paperclip-fork] Free some space or make the disk bigger, then run this again. To skip this check: --min-free-gb 0\n' >&2
+      printf '[lighthouse] error: only %s GB free for %s (%s), and about %s GB is needed.\n' "$free_gb" "$2" "$1" "$MIN_FREE_GB" >&2
+      printf '[lighthouse] See what is using space: df -h   and   du -xh --max-depth=1 ~ | sort -h | tail\n' >&2
+      printf '[lighthouse] Free some space or make the disk bigger, then run this again. To skip this check: --min-free-gb 0\n' >&2
       exit 1
     fi
   }

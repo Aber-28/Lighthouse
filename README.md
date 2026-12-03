@@ -1,3 +1,19 @@
+# Lighthouse
+
+**Lighthouse** is Malcolm's own version of [Paperclip](https://github.com/paperclipai/paperclip), the open-source (MIT) control plane for AI-agent companies. It keeps Paperclip's engine and adds:
+
+- **Plain-English agents.** Every new agent writes short, simple, easy-to-read English, and asks clear questions instead of giving up.
+- **One-line install and uninstall** for a home server, with Claude Code and Codex sign-in (no API keys):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/install-fork.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Aber-28/paperclip/master/scripts/uninstall-fork.sh | bash
+```
+
+Inside, the code, packages and commands are still called `paperclip` / `paperclipai`, so that updates from upstream stay easy to merge. Paperclip is © Paperclip Labs, Inc., used under the MIT licence (see `LICENSE`). Everything below is Paperclip's own README.
+
+---
+
 <p align="center">
   <img src="doc/assets/banner.jpg" alt="Paperclip is the app people use to manage AI agents for work." width="720" />
 </p>
