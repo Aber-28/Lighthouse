@@ -24,7 +24,7 @@ It is safe to run again. It skips what is already there.
 | System | Linux or WSL2 with glibc (Debian, Ubuntu and similar). Not Alpine (musl). Not macOS. |
 | User | A normal user. `sudo` is only needed to install missing system packages and to turn on "linger". |
 | Disk | At least 15 GB free in your home folder, and 2 GB in `/tmp`. The build is staged under `~/.paperclip`. |
-| Memory | About 3 GB including swap. The build is heavy. |
+| Memory | About 14 GB of memory plus swap. The server's TypeScript build alone peaks at about 12.5 GB. A swap file is fine. |
 | Internet | `github.com`, `codeload.github.com`, `api.github.com`, `registry.npmjs.org`, and (only when missing) `nodejs.org`, `sh.rustup.rs`, `static.rust-lang.org`. |
 | Service | systemd with a per-user session (log in with ssh or a normal console). Skip with `--no-service`. |
 

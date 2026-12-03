@@ -18,7 +18,7 @@ Problems we actually hit while building the installer. Start with `--check`: it 
 | `Warning: something is already listening on port 3100` | An older Paperclip is still running | Stop it (`paperclipai service stop`, or stop the old process) before installing |
 | `cannot reach https://...` in `--check` | Internet, DNS, proxy or firewall | Fix the network access to the named host |
 | `no per-user systemd session` | You are in a shell without a systemd user session (for example `su`) | Log in with ssh or a normal console as that user, or use `--no-service` |
-| `only N MB of memory` | Under about 3 GB including swap | Add memory or a swap file, otherwise the build may be killed |
+| `only N MB of memory` | Under about 14 GB of memory plus swap (the server build peaks at about 12.5 GB) | Add memory or a swap file, otherwise the build is killed |
 | `Missing tools ... and no admin rights (sudo)` | The installer cannot install packages without `sudo` | Ask an administrator to install the packages it lists, or add `sudo` for your user |
 
 ## Clear a failed attempt

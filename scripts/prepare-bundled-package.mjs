@@ -383,6 +383,16 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
     throw new Error(`${sourcePackage.name} does not declare bundled dependencies`);
   }
 
+  // A GitHub install skips scripts/release.sh, so the server's ui-dist is never built. Build it here when the
+  // package ships ui-dist and it is missing; otherwise copying it below fails with ENOENT.
+  if ((sourcePackage.files ?? []).includes("ui-dist") && !existsSync(resolve(sourceDir, "ui-dist"))) {
+    execFileSync("bash", [resolve(sourceRoot, "scripts/prepare-server-ui-dist.sh")], {
+      cwd: sourceRoot,
+      stdio: ["ignore", "inherit", "inherit"],
+      env: { ...process.env, PAPERCLIP_RELEASE_REUSE_UI_DIST: "1" },
+    });
+  }
+
   rmSync(destinationDir, { recursive: true, force: true });
   mkdirSync(destinationDir, { recursive: true });
   for (const entry of sourcePackage.files ?? []) {
