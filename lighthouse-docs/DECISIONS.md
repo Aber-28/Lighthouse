@@ -24,7 +24,8 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | Home folder needs 15 GB, `/tmp` only 2 GB | The build is staged under `~/.paperclip`; `/tmp` holds small downloads and is often a small disk |
 | An install record and an uninstaller that removes only recorded items | So uninstall is complete without touching things that were already on the machine |
 | apt removal is simulated first | `apt-get remove` can also remove packages that depend on the removed ones |
-| Memory check: 14 GB of memory plus swap | The server's TypeScript build alone peaks at about 12.5 GB |
+| Memory: only a warning below 2 GB | An earlier version blocked below 14 GB. That number did not come from Paperclip's documentation (which says 1 vCPU and 2 GB to get started) and was never measured here, so it was removed |
+| GitHub installs drop the pack-time scripts from the staged server package | The published CLI runs a plain `npm pack` on a temporary copy; the server's `prepack` script then looks for `../scripts/prepare-server-ui-dist.sh`, which is not there (exit 127). Paperclip's own release script avoids this with `--ignore-scripts` |
 | GitHub installs build the UI and copy the skills themselves | `paperclipai install --repo` skips `scripts/release.sh`, so `server/ui-dist` and the skills folders were never created and packing failed with ENOENT. `build-npm.sh` now copies the skills and `prepare-bundled-package.mjs` builds `ui-dist` when it is missing |
 | No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
 
@@ -35,5 +36,6 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 - Add the plain-English rules to the team-catalog CEO template too?
 - A Lighthouse logo to replace the paperclip images.
 - Rename the in-app text ("Unable to load Paperclip" and so on)? It would need the upstream tests changed too.
+- How much memory does building from GitHub really need? Not measured.
 - Only installs made with the current script have an install record; older installs need manual clean-up of
   packages, linger and caches.

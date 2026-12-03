@@ -374,6 +374,23 @@ export function applyBundledDependencyPatches(destinationDir, bundledDependencie
   }
 }
 
+// npm runs prepack/postpack (and friends) when it packs a directory. For the staged copy of a bundled package that
+// is wrong: the scripts point at the repository checkout (for example ../scripts/prepare-server-ui-dist.sh), which does
+// not exist next to the staged folder, so `npm pack` fails with exit code 127. scripts/release.sh avoids this by
+// packing with --ignore-scripts; the GitHub-install path in the published CLI does not, so drop them from the staged copy.
+const PACK_LIFECYCLE_SCRIPTS = ["prepack", "postpack", "prepare", "prepublish", "prepublishOnly", "publish", "postpublish"];
+export function stripPackLifecycleScripts(manifestPath) {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (!manifest.scripts) return false;
+  let changed = false;
+  for (const name of PACK_LIFECYCLE_SCRIPTS) {
+    if (name in manifest.scripts) { delete manifest.scripts[name]; changed = true; }
+  }
+  if (Object.keys(manifest.scripts).length === 0) delete manifest.scripts;
+  if (changed) writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  return changed;
+}
+
 export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = repoRoot } = {}) {
   const sourcePackagePath = resolve(sourceDir, "package.json");
   const sourcePackage = JSON.parse(readFileSync(sourcePackagePath, "utf8"));
@@ -385,7 +402,9 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
 
   // A GitHub install skips scripts/release.sh, so the server's ui-dist is never built. Build it here when the
   // package ships ui-dist and it is missing; otherwise copying it below fails with ENOENT.
+  let githubInstall = false;
   if ((sourcePackage.files ?? []).includes("ui-dist") && !existsSync(resolve(sourceDir, "ui-dist"))) {
+    githubInstall = true;   // release.sh always builds ui-dist first, so a missing ui-dist means a GitHub install
     execFileSync("bash", [resolve(sourceRoot, "scripts/prepare-server-ui-dist.sh")], {
       cwd: sourceRoot,
       stdio: ["ignore", "inherit", "inherit"],
@@ -465,6 +484,8 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   }
   writeFileSync(deployedPackagePath, `${JSON.stringify(stageBundledEsbuildOptionalDependencies(destinationDir,
     JSON.parse(readFileSync(deployedPackagePath, "utf8"))), null, 2)}\n`);
+  // Only for GitHub installs; the release flow already packs with --ignore-scripts and keeps its manifest as it was.
+  if (githubInstall) stripPackLifecycleScripts(deployedPackagePath);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

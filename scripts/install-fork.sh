@@ -196,12 +196,12 @@ if [ "$CHECK_ONLY" = "1" ]; then
   if [ "$NEEDS_RUST" = "1" ]; then problem "Rust is missing or older than $RUST_MIN (the installer would install rustup for your user)"; fi
 fi
 
-# 0c. Memory: the build needs about 14 GB (real memory plus swap)
+# 0c. Memory: only a warning. Paperclip documents 1 vCPU and 2 GB of RAM to get started; build memory is unmeasured.
 MEM_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
 SWAP_KB="$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
 TOTAL_MB=$(( (MEM_KB + SWAP_KB) / 1024 ))
-if [ "$TOTAL_MB" -gt 0 ] && [ "$TOTAL_MB" -lt 14000 ]; then
-  problem "only $TOTAL_MB MB of memory (including swap); building needs about 14000 MB (the server's TypeScript build alone peaks at about 12.5 GB). Add memory or a swap file."
+if [ "$TOTAL_MB" -gt 0 ] && [ "$TOTAL_MB" -lt 2000 ]; then
+  log "Warning: only $TOTAL_MB MB of memory (including swap). Paperclip's documentation says 2 GB is enough to get started; building from GitHub may need more. If the build is killed (\"Killed\" or exit 137), add a swap file."
 fi
 
 # 0d. A service needs the per-user systemd manager, and "linger" so it starts at boot
