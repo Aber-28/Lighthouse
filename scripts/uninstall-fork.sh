@@ -9,10 +9,15 @@
 #   3. all Paperclip data (~/.paperclip): database, companies, agents, logs, keys
 #   4. the Claude Code and Codex apps that install-fork.sh put in ~/.local
 #   5. the Claude Code and Codex settings and sign-ins (~/.claude, ~/.claude.json, ~/.codex)
+#   6. the Node.js and the Rust (rustup) that install-fork.sh installed itself
+#   7. everything else the installer recorded in ~/.local/share/lighthouse-install/installed:
+#      the system packages it added (compilers, cmake, git ...), "linger", and fresh download caches
 #
 # WARNING: step 5 signs Claude Code and Codex out for EVERY tool on this machine
 # (Lighthouse, scripts, your own terminal), not only Paperclip.
-# Node.js and Rust are removed only if install-fork.sh installed them itself; ones you installed are left alone.
+# Only things the installer added are removed. Anything that was already on the machine is left alone.
+# System packages need admin rights (sudo). On apt the uninstaller first simulates the removal and refuses
+# if apt would remove anything beyond the recorded packages. Other systems get the exact command to run.
 #
 # Options:
 #   --yes               do not ask, just do it (needed when there is no keyboard)
@@ -22,6 +27,8 @@
 #   --keep-ai-config    keep the Claude Code and Codex settings and sign-ins (step 5)
 #   --keep-node         keep the Node.js that install-fork.sh installed
 #   --keep-rust         keep the Rust (rustup) that install-fork.sh installed
+#   --keep-packages     keep the system packages the installer added (compilers, cmake, git ...)
+#   --autoremove        after removing packages on apt, also run apt-get autoremove (reviews your whole system)
 #   -h, --help          show this help
 set -uo pipefail
 
@@ -29,7 +36,7 @@ set -uo pipefail
 # arrives through `curl | bash`, a program that reads its input can no longer swallow the rest of the script.
 main() {
 
-YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0; KEEP_RUST=0
+YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0; KEEP_RUST=0; KEEP_PKGS=0; AUTOREMOVE=0
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 
@@ -42,6 +49,8 @@ while [ $# -gt 0 ]; do
     --keep-ai-config) KEEP_CONFIG=1 ;;
     --keep-node) KEEP_NODE=1 ;;
     --keep-rust) KEEP_RUST=1 ;;
+    --keep-packages) KEEP_PKGS=1 ;;
+    --autoremove) AUTOREMOVE=1 ;;
     -h|--help) sed -n '2,/^set -uo/p' "$0" 2>/dev/null | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
   esac
@@ -77,11 +86,11 @@ confirm "Continue?" || { log "Cancelled. Nothing was removed."; exit 0; }
 
 # 1 + 2. Service, command, PATH lines
 if command -v paperclipai >/dev/null 2>&1; then
-  log "Step 1 of 5: removing the background service"
+  log "Step 1 of 7: removing the background service"
   if [ "$DRY" = "1" ]; then log "[dry run] would run: paperclipai service uninstall"
   else paperclipai service uninstall </dev/null || log "The service command failed. Trying by hand."; fi
 else
-  log "Step 1 of 5: paperclipai command not found, checking for the service by hand"
+  log "Step 1 of 7: paperclipai command not found, checking for the service by hand"
 fi
 if command -v systemctl >/dev/null 2>&1; then
   for unit in "$HOME"/.config/systemd/user/paperclipai*.service; do
@@ -92,7 +101,7 @@ if command -v systemctl >/dev/null 2>&1; then
   done
   [ "$DRY" = "1" ] || systemctl --user daemon-reload >/dev/null 2>&1
 fi
-log "Step 2 of 5: removing the Paperclip command"
+log "Step 2 of 7: removing the Paperclip command"
 if command -v paperclipai >/dev/null 2>&1; then
   if [ "$DRY" = "1" ]; then log "[dry run] would run: paperclipai uninstall"
   else paperclipai uninstall </dev/null || log "paperclipai uninstall failed; the files are removed below anyway."; fi
@@ -106,13 +115,13 @@ for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
 done
 
 # 3. Data
-if [ "$KEEP_DATA" = "1" ]; then log "Step 3 of 5: skipped (--keep-data)"
-else log "Step 3 of 5: removing all Paperclip data"; safe_rm "$PC_HOME"; fi
+if [ "$KEEP_DATA" = "1" ]; then log "Step 3 of 7: skipped (--keep-data)"
+else log "Step 3 of 7: removing all Paperclip data"; safe_rm "$PC_HOME"; fi
 
 # 4. Claude Code and Codex apps (only the copies installed under ~/.local)
-if [ "$KEEP_APPS" = "1" ]; then log "Step 4 of 5: skipped (--keep-ai-apps)"
+if [ "$KEEP_APPS" = "1" ]; then log "Step 4 of 7: skipped (--keep-ai-apps)"
 else
-  log "Step 4 of 5: removing the Claude Code and Codex apps from ~/.local"
+  log "Step 4 of 7: removing the Claude Code and Codex apps from ~/.local"
   if [ "$DRY" = "1" ]; then log "[dry run] would run: npm uninstall -g --prefix ~/.local @anthropic-ai/claude-code @openai/codex"
   elif command -v npm >/dev/null 2>&1; then
     npm uninstall -g --prefix "$HOME/.local" @anthropic-ai/claude-code @openai/codex </dev/null >/dev/null 2>&1 \
@@ -121,9 +130,9 @@ else
 fi
 
 # 5. Claude Code and Codex settings and sign-ins
-if [ "$KEEP_CONFIG" = "1" ]; then log "Step 5 of 5: skipped (--keep-ai-config)"
+if [ "$KEEP_CONFIG" = "1" ]; then log "Step 5 of 7: skipped (--keep-ai-config)"
 else
-  log "Step 5 of 5: removing Claude Code and Codex settings and sign-ins"
+  log "Step 5 of 7: removing Claude Code and Codex settings and sign-ins"
   if [ "$YES" != "1" ] && [ "$DRY" != "1" ]; then
     confirm "This signs Claude Code and Codex out for everything on this machine." \
       || { log "Kept the Claude Code and Codex settings."; KEEP_CONFIG=1; }
@@ -136,7 +145,8 @@ else
   fi
 fi
 
-# Node.js, only if our installer put it there
+# 6. Node.js and Rust, only if our installer put them there
+log "Step 6 of 7: removing the Node.js and Rust that the installer added (if any)"
 NODE_DIR="$HOME/.local/lib/nodejs"
 if [ -f "$NODE_DIR/.installed-by-lighthouse" ] && [ "$KEEP_NODE" != "1" ]; then
   log "Removing the Node.js that the installer added"
@@ -151,6 +161,79 @@ if [ -f "$HOME/.cargo/.installed-by-lighthouse" ] && [ "$KEEP_RUST" != "1" ]; th
   log "Removing the Rust that the installer added"
   safe_rm "$HOME/.cargo"
   safe_rm "$HOME/.rustup"
+fi
+
+# 7. Everything else the installer recorded
+LEDGER_DIR="$HOME/.local/share/lighthouse-install"
+LEDGER="$LEDGER_DIR/installed"
+log "Step 7 of 7: removing the other things the installer added"
+if [ ! -f "$LEDGER" ]; then
+  log "No install record found ($LEDGER), so system packages, linger and caches are left alone."
+else
+  KEEP_LINES=""
+  SUDO=""; [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1 && SUDO="sudo"
+
+  # linger
+  if grep -qx "linger" "$LEDGER"; then
+    if [ "$DRY" = "1" ]; then log "[dry run] would turn off linger (loginctl disable-linger)"
+    else
+      loginctl disable-linger "$(id -un)" </dev/null 2>/dev/null || { [ -n "$SUDO" ] && $SUDO loginctl disable-linger "$(id -un)" </dev/null 2>/dev/null; } \
+        && log "Turned off linger" || log "Could not turn off linger. To do it by hand: sudo loginctl disable-linger $(id -un)"
+    fi
+  fi
+
+  # caches the installer created (only folders that did not exist before it ran)
+  while IFS= read -r line; do
+    case "$line" in "cache "*) safe_rm "${line#cache }" ;; esac
+  done < "$LEDGER"
+
+  # system packages
+  PKG_MGR=""; PKG_LIST=()
+  while IFS= read -r line; do
+    case "$line" in
+      "pkg "*) set -- $line; PKG_MGR="$2"; case " ${PKG_LIST[*]:-} " in *" $3 "*) ;; *) PKG_LIST+=("$3") ;; esac ;;
+    esac
+  done < "$LEDGER"
+  if [ "${#PKG_LIST[@]}" -gt 0 ]; then
+    if [ "$KEEP_PKGS" = "1" ]; then
+      log "Keeping the system packages (--keep-packages): ${PKG_LIST[*]}"
+      for n in "${PKG_LIST[@]}"; do KEEP_LINES="${KEEP_LINES}pkg $PKG_MGR $n"$'\n'; done
+    else
+      log "System packages the installer added: ${PKG_LIST[*]}"
+      case "$PKG_MGR" in
+        apt-get)
+          if ! command -v apt-get >/dev/null 2>&1; then log "apt-get not found here, leaving the packages."; REMOVE_OK=0
+          elif [ "$(id -u)" -ne 0 ] && [ -z "$SUDO" ]; then
+            log "No admin rights (sudo). To remove them yourself: sudo apt-get remove ${PKG_LIST[*]}"; REMOVE_OK=0
+          else
+            # Safety: ask apt what it would remove, and refuse if that is more than the recorded packages
+            SIM="$($SUDO apt-get -s remove "${PKG_LIST[@]}" </dev/null 2>&1 | awk '/^Remv /{print $2}')"
+            EXTRA=""
+            for r in $SIM; do case " ${PKG_LIST[*]} " in *" $r "*) ;; *) EXTRA="$EXTRA $r" ;; esac; done
+            if [ -n "$EXTRA" ]; then
+              log "Not removing the packages: apt would also remove other things:$EXTRA"
+              log "Review it and run by hand if you are sure: sudo apt-get remove ${PKG_LIST[*]}"; REMOVE_OK=0
+            elif [ "$DRY" = "1" ]; then log "[dry run] would run: sudo apt-get remove -y ${PKG_LIST[*]}"; REMOVE_OK=1
+            else
+              if $SUDO apt-get remove -y "${PKG_LIST[@]}" </dev/null; then
+                log "Removed: ${PKG_LIST[*]}"; REMOVE_OK=1
+                if [ "$AUTOREMOVE" = "1" ]; then $SUDO apt-get autoremove -y </dev/null && log "Ran apt-get autoremove"
+                else log "Tools installed alongside build-essential (gcc, g++, make ...) may remain. To remove them too: sudo apt-get autoremove (read its list first)"; fi
+              else log "apt could not remove them. By hand: sudo apt-get remove ${PKG_LIST[*]}"; REMOVE_OK=0; fi
+            fi
+          fi ;;
+        *) log "Remove them with your package manager ($PKG_MGR): the exact packages are listed above."; REMOVE_OK=0 ;;
+      esac
+      if [ "${REMOVE_OK:-0}" != "1" ]; then
+        for n in "${PKG_LIST[@]}"; do KEEP_LINES="${KEEP_LINES}pkg $PKG_MGR $n"$'\n'; done
+      fi
+    fi
+  fi
+
+  # tidy the record: gone when everything is handled, otherwise keep the packages still installed
+  if [ "$DRY" = "1" ]; then log "[dry run] would update the install record"
+  elif [ -n "$KEEP_LINES" ]; then mkdir -p "$LEDGER_DIR" && printf '%s' "$KEEP_LINES" > "$LEDGER" && log "Kept the record of the packages still installed: $LEDGER"
+  else safe_rm "$LEDGER_DIR"; fi
 fi
 
 log "Done. Open a new shell so your PATH is fresh."

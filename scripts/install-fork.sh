@@ -14,6 +14,8 @@
 #   5. Runs first-time setup, reachable on your home network, and installs the background service
 #      so it starts again after a reboot.
 # Use --check to see what is missing without installing anything.
+# It writes down what it adds (system packages, linger, fresh cache folders) in
+# ~/.local/share/lighthouse-install/installed, so uninstall-fork.sh can remove exactly those and nothing else.
 # Then open the address it prints and use the "Claude" or "Codex" sign-in buttons on the first screen.
 #
 # Options (or the same words as PAPERCLIP_FORK_* environment variables):
@@ -46,6 +48,10 @@ NPM_REGISTRY="https://registry.npmjs.org"
 # (dist/materialize-copilot-binary.mjs) rejects any group- or other-writable executable with
 # "Copilot executable has unsafe permissions", which breaks step 3.
 umask 022
+
+LEDGER_DIR="$HOME/.local/share/lighthouse-install"
+LEDGER="$LEDGER_DIR/installed"
+record() { mkdir -p "$LEDGER_DIR" && printf '%s\n' "$1" >> "$LEDGER"; }   # what we add, for uninstall-fork.sh
 
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
@@ -149,6 +155,9 @@ if [ "${#MISSING_CMDS[@]}" -gt 0 ]; then
       [ "$c" = "ca-certificates" ] && continue
       command -v "$c" >/dev/null 2>&1 || fail "$c is still missing after the install."
     done
+    for n in "${PKGS[@]}"; do
+      [ "$n" = "ca-certificates" ] || record "pkg $PKG $n"   # never record certificates: removing them would break https
+    done
   fi
 fi
 
@@ -207,8 +216,11 @@ if [ "$SERVICE" = "1" ]; then
       if [ "$CHECK_ONLY" = "1" ]; then problem "linger is off, so the service would not start after a reboot (the installer turns it on)"
       else
         log "Turning on linger so Lighthouse starts after a reboot"
-        loginctl enable-linger "$(id -un)" 2>/dev/null || { [ -n "$SUDO" ] && $SUDO loginctl enable-linger "$(id -un)"; } \
-          || log "Could not turn on linger. After a reboot, start it by logging in. To fix: sudo loginctl enable-linger $(id -un)"
+        if loginctl enable-linger "$(id -un)" 2>/dev/null || { [ -n "$SUDO" ] && $SUDO loginctl enable-linger "$(id -un)"; }; then
+          record "linger"
+        else
+          log "Could not turn on linger. After a reboot, start it by logging in. To fix: sudo loginctl enable-linger $(id -un)"
+        fi
       fi
     fi
   fi
@@ -251,6 +263,11 @@ fi
 if [ "$PROBLEMS" -gt 0 ]; then
   printf '[lighthouse] error: not ready to install. Fix this first, then run it again:\n%s' "$PROBLEM_LIST" >&2; exit 1
 fi
+
+# Remember which download caches do not exist yet, so the uninstaller can remove the ones we create
+for d in "$HOME/.npm" "$HOME/.cache/node/corepack" "$HOME/.cache/pnpm" "$HOME/.local/share/pnpm" "$HOME/.cargo/registry" "$HOME/.cargo/git"; do
+  [ -e "$d" ] || record "cache $d"
+done
 
 # 1. Node 24.11+ (Paperclip's own installer refuses to install Node when piped, so we do it)
 install_node() {
