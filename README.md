@@ -10,6 +10,8 @@ curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/i
 curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-fork.sh | bash
 ```
 
+**Documentation:** [install](lighthouse-docs/INSTALL.md) · [uninstall](lighthouse-docs/UNINSTALL.md) · [troubleshooting](lighthouse-docs/TROUBLESHOOTING.md) · [what is different from Paperclip](lighthouse-docs/CUSTOMIZATIONS.md) · [decisions and open questions](lighthouse-docs/DECISIONS.md)
+
 Inside, the code, packages and commands are still called `paperclip` / `paperclipai`, so that updates from upstream stay easy to merge. Paperclip is © Paperclip Labs, Inc., used under the MIT licence (see `LICENSE`). Everything below is Paperclip's own README.
 
 ---

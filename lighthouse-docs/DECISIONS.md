@@ -1,0 +1,38 @@
+# Decisions, and what is still open
+
+## Why this exists
+
+The first Lighthouse was a small Python program (Python standard library only, no build step). It was simple, but it
+blocked and failed too often for daily use. Paperclip is much more mature and was already liked, but too complicated.
+So: use Paperclip as the base, keep the parts that made Lighthouse feel right (plain-English agents), and add a
+one-line install. The old code is kept in the repository `lighthouse-old`.
+
+## Decisions
+
+| Decision | Why |
+| --- | --- |
+| Fork Paperclip, do not rewrite | About 1.8 million lines of TypeScript and a large database layer; reliability matters more than a small codebase |
+| Keep internal names (`paperclip`, `paperclipai`) | Renaming 265+ UI files and packages would make every upstream update a painful merge, and would break tests that check the text |
+| Rename only what is visible (tab title, app name, README) | Cheap, and keeps merges easy |
+| Drop the old Dungeon Keeper vault | Paperclip has its own secrets handling, judged better |
+| Keep the plain-English agent rules | The one Lighthouse idea worth carrying over. Kept as small edits to two small files |
+| Rename the repos on GitHub instead of copying files | Nothing is deleted, the new repo is clean, and it stays linked to upstream. Old: `lighthouse-old`; new: `Lighthouse` |
+| Install Node into `~/.local` ourselves | Paperclip's installer refuses to install Node through `curl \| bash`; no admin rights needed this way |
+| Run everything in `main()` and give programs `</dev/null` | Through `curl \| bash` a program that reads its input swallows the rest of the script |
+| Download the rustup script to a file, then run it | `curl ... \| sh -s -- ... </dev/null` gives `sh` an empty script (the redirect replaces the pipe) |
+| `umask 022` | Ubuntu's 0002 makes npm unpack executables as 775; Paperclip's Copilot postinstall rejects those |
+| Home folder needs 15 GB, `/tmp` only 2 GB | The build is staged under `~/.paperclip`; `/tmp` holds small downloads and is often a small disk |
+| An install record and an uninstaller that removes only recorded items | So uninstall is complete without touching things that were already on the machine |
+| apt removal is simulated first | `apt-get remove` can also remove packages that depend on the removed ones |
+| No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
+
+## Open questions
+
+- Has a full install finished on a real machine? Not yet confirmed.
+- Does Codex run commands on the target machine? Unknown (the old Lighthouse could not).
+- Add the plain-English rules to the team-catalog CEO template too?
+- A Lighthouse logo to replace the paperclip images.
+- Rename the in-app text ("Unable to load Paperclip" and so on)? It would need the upstream tests changed too.
+- Memory check: 3 GB including swap may be too low for the Rust release link. Raise it if builds get killed.
+- Only installs made with the current script have an install record; older installs need manual clean-up of
+  packages, linger and caches.
