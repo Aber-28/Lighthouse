@@ -17,6 +17,7 @@
 #   --bind loopback|lan|tailnet                     (default lan)
 #   --no-ai-apps        do not install the Claude Code and Codex apps
 #   --no-service        do not install the background service
+#   --min-free-gb N     free disk space needed in GB (default 6; use 0 to skip the check)
 #   -h, --help          show this help
 set -euo pipefail
 
@@ -25,6 +26,7 @@ REF="${PAPERCLIP_FORK_REF:-master}"
 BIND="${PAPERCLIP_FORK_BIND:-lan}"
 AI_APPS=1
 SERVICE=1
+MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-6}"
 OFFICIAL_INSTALLER="https://paperclip.ing/install.sh"
 
 log()  { printf '[paperclip-fork] %s\n' "$*"; }
@@ -38,6 +40,7 @@ while [ $# -gt 0 ]; do
     --bind) [ $# -ge 2 ] || fail "--bind needs a value"; BIND="$2"; shift 2 ;;
     --no-ai-apps) AI_APPS=0; shift ;;
     --no-service) SERVICE=0; shift ;;
+    --min-free-gb) [ $# -ge 2 ] || fail "--min-free-gb needs a value"; MIN_FREE_GB="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
   esac
@@ -55,6 +58,25 @@ node_ok() {
 }
 
 export PATH="$HOME/.local/bin:$PATH"
+
+# 0. Enough disk space? (Node, the apps, the code and its packages need several GB.)
+case "$MIN_FREE_GB" in ''|*[!0-9]*) fail "--min-free-gb must be a whole number" ;; esac
+if [ "$MIN_FREE_GB" -gt 0 ]; then
+  check_space() {  # $1 = folder, $2 = what it is for
+    local free_kb free_gb
+    free_kb="$(df -Pk "$1" 2>/dev/null | awk 'NR==2 {print $4}')"
+    [ -n "$free_kb" ] || return 0
+    free_gb=$((free_kb / 1024 / 1024))
+    if [ "$free_gb" -lt "$MIN_FREE_GB" ]; then
+      printf '[paperclip-fork] error: only %s GB free for %s (%s), and about %s GB is needed.\n' "$free_gb" "$2" "$1" "$MIN_FREE_GB" >&2
+      printf '[paperclip-fork] See what is using space: df -h   and   du -xh --max-depth=1 ~ | sort -h | tail\n' >&2
+      printf '[paperclip-fork] Free some space or make the disk bigger, then run this again. To skip this check: --min-free-gb 0\n' >&2
+      exit 1
+    fi
+  }
+  check_space "$HOME" "your home folder"
+  check_space "${TMPDIR:-/tmp}" "temporary files"
+fi
 
 # 1. Node 24.11+ and the paperclipai command
 if node_ok && command -v paperclipai >/dev/null 2>&1; then
