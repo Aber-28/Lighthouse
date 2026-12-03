@@ -9,10 +9,18 @@ upstream commit `0208bbfb`. Compared with it, exactly these files differ:
 | `server/src/onboarding-assets/ceo/AGENTS.md` | The same rules, for the CEO agent |
 | `ui/index.html` | Browser tab title and the app-name meta tag say "Lighthouse" |
 | `ui/public/site.webmanifest` | App name and short name say "Lighthouse" |
-| `README.md` | A Lighthouse introduction on top; Paperclip's README is unchanged below it |
+| `README.md` | Replaced by a short Lighthouse README (Paperclip's long README and its images were removed) |
+| `scripts/build-npm.sh`, `scripts/prepare-bundled-package.mjs` | GitHub-install fixes: copy skills, build the UI, drop pack-time scripts, use each workspace package's real version |
+| `package.json` | Removed the `docs:dev` script (its `docs/` site is gone) |
 | `scripts/install-fork.sh` | New: the one-line installer |
 | `scripts/uninstall-fork.sh` | New: the one-line uninstaller |
 | `lighthouse-docs/` | New: these pages |
+
+**Removed from upstream:** the manual (`docs/`), the design and plan notes (`doc/`), all PR screenshots
+(`screenshots/`, `docs/pr-screenshots`, `doc/screenshots`, `doc/assets`), `ROADMAP.md`, `CONTRIBUTING.md` and
+`adapter-plugin.md`. Kept because code or tests read them: `doc/connections/*.json`,
+`doc/plans/2026-11-02-sleep-blocker-inventory.md`, `doc/benchmarks/`, `docs/api/issues.md`. App images under
+`ui/public` are part of the app and stay. When merging upstream, expect conflicts on the removed files; keep them removed.
 
 Nothing else was changed. Package names, the `paperclipai` command, the database and the in-app text are all
 still Paperclip's. That is on purpose (see [DECISIONS.md](DECISIONS.md)).

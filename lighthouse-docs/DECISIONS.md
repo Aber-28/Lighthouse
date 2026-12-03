@@ -28,11 +28,15 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | GitHub installs drop the pack-time scripts from the staged server package | The published CLI runs a plain `npm pack` on a temporary copy; the server's `prepack` script then looks for `../scripts/prepare-server-ui-dist.sh`, which is not there (exit 127). Paperclip's own release script avoids this with `--ignore-scripts` |
 | GitHub installs build the UI and copy the skills themselves | `paperclipai install --repo` skips `scripts/release.sh`, so `server/ui-dist` and the skills folders were never created and packing failed with ENOENT. `build-npm.sh` now copies the skills and `prepare-bundled-package.mjs` builds `ui-dist` when it is missing |
 | GitHub installs look up each workspace package's real version | `materializePublishManifest` turned every `workspace:*` dependency into the server's own version (0.3.1), but `plugin-sdk` is 1.0.0, so npm failed with `notarget`. `release.sh` hides this by setting one version first; GitHub installs skip it |
+| Installer asks about network access and the domain name | Paperclip rejects host names it does not know ("This hostname is not allowed"), so the installer allows this machine's IPs and names and the domain, then prints the full address |
+| Remove upstream docs and screenshots | Smaller, clearer fork. Files that code or tests read were kept. Upstream docs stay online |
+| Not exposing port 3100 to the internet | The login is the only protection and agents can run commands. Tailscale or a protected reverse proxy instead (see ACCESS.md) |
 | No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
 
 ## Open questions
 
-- Has a full install finished on a real machine? Not yet confirmed.
+- Has a clean uninstall + fresh install been run with the latest scripts? Not yet.
+- Tailscale choice in the installer, and wildcard host names (`192.168.*`)? Offered, not built.
 - Does Codex run commands on the target machine? Unknown (the old Lighthouse could not).
 - Add the plain-English rules to the team-catalog CEO template too?
 - A Lighthouse logo to replace the paperclip images.

@@ -81,6 +81,8 @@ Pass options through the pipe like this: `curl ... | bash -s -- --no-service --b
 3. On the setup screen, click the **Claude** or **Codex** tile and sign in through the browser.
 4. Hire an agent and give it a small task.
 
+See [ACCESS.md](ACCESS.md) for network access, the domain name and getting in from anywhere.
+
 ## Where things go
 
 | Path | What |
