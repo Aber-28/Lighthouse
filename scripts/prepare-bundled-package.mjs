@@ -9,7 +9,28 @@ import { fileURLToPath } from "node:url";
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const nativeTargets = ["linux-x64", "darwin-arm64", "darwin-x64"];
 
-export function materializePublishManifest(pkg) {
+// Real version of every workspace package, as { name: version }. Workspace packages do not share one
+// version, so a "workspace:*" dependency must be rewritten to the dependency's own version.
+// If pnpm cannot be run, return {} so callers fall back to the depending package's version.
+export function readWorkspaceVersions(sourceRoot = repoRoot) {
+  try {
+    const out = execFileSync("corepack", ["pnpm", "ls", "-r", "--depth", "-1", "--json"], {
+      cwd: sourceRoot,
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    const versions = {};
+    for (const entry of JSON.parse(out)) {
+      if (entry?.name && entry?.version) versions[entry.name] = entry.version;
+    }
+    return versions;
+  } catch (error) {
+    console.warn(`warning: could not read workspace versions (${error.message}); using the package version`);
+    return {};
+  }
+}
+
+export function materializePublishManifest(pkg, workspaceVersions = {}) {
   const publishConfig = pkg.publishConfig ?? {};
   const publishManifest = { ...pkg };
 
@@ -24,7 +45,8 @@ export function materializePublishManifest(pkg) {
         if (typeof specifier !== "string" || !specifier.startsWith("workspace:")) return [name, specifier];
         const range = specifier.slice("workspace:".length);
         const prefix = range === "^" || range === "~" ? range : "";
-        return [name, `${prefix}${pkg.version}`];
+        const version = workspaceVersions[name] ?? pkg.version;
+        return [name, `${prefix}${version}`];
       }),
     );
   }
@@ -423,7 +445,9 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   }
 
   const deployedPackagePath = resolve(destinationDir, "package.json");
-  const publishManifest = materializePublishManifest(sourcePackage);
+  // GitHub installs do not run release.sh, which gives every package one version, so look up each
+  // workspace dependency's real version (otherwise e.g. plugin-sdk 1.0.0 is requested as 0.3.1).
+  const publishManifest = materializePublishManifest(sourcePackage, readWorkspaceVersions(sourceRoot));
   const rootPackage = JSON.parse(readFileSync(resolve(sourceRoot, "package.json"), "utf8"));
   const profileData = bundledDependencies.includes("@agentclientprotocol/codex-acp")
     ? JSON.parse(readFileSync(resolve(sourceRoot, "packages/paperclip-runner/acpx-profiles.json"), "utf8")) : undefined;

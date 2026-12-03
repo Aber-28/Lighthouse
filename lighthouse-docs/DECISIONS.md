@@ -27,6 +27,7 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | Memory: only a warning below 2 GB | An earlier version blocked below 14 GB. That number did not come from Paperclip's documentation (which says 1 vCPU and 2 GB to get started) and was never measured here, so it was removed |
 | GitHub installs drop the pack-time scripts from the staged server package | The published CLI runs a plain `npm pack` on a temporary copy; the server's `prepack` script then looks for `../scripts/prepare-server-ui-dist.sh`, which is not there (exit 127). Paperclip's own release script avoids this with `--ignore-scripts` |
 | GitHub installs build the UI and copy the skills themselves | `paperclipai install --repo` skips `scripts/release.sh`, so `server/ui-dist` and the skills folders were never created and packing failed with ENOENT. `build-npm.sh` now copies the skills and `prepare-bundled-package.mjs` builds `ui-dist` when it is missing |
+| GitHub installs look up each workspace package's real version | `materializePublishManifest` turned every `workspace:*` dependency into the server's own version (0.3.1), but `plugin-sdk` is 1.0.0, so npm failed with `notarget`. `release.sh` hides this by setting one version first; GitHub installs skip it |
 | No API keys; Claude Code and Codex sign in through the browser | Standing requirement: subscriptions only |
 
 ## Open questions
