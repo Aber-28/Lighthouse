@@ -924,7 +924,7 @@ describe("captured event shape against the real @sentry/browser SDK", () => {
       }
     });
 
-    it("still reports the same error when Paperclip code captures it", async () => {
+    it("still reports the same error when Lighthouse code captures it", async () => {
       const { Sentry, sentEvents } = await initCountingSentry();
       try {
         Sentry.captureException(postHogTimeoutError());

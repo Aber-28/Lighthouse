@@ -64,7 +64,7 @@ suite("completed-turn cleanup holds on the shared ownership path", () => {
     const responsibleUserId = randomUUID();
     await db.insert(authUsers).values({ id: responsibleUserId, name: "Board", email: `${responsibleUserId}@example.test`,
       emailVerified: true, createdAt: new Date(), updatedAt: new Date() });
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "CTC",
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "CTC",
       requireBoardApprovalForNewAgents: false, defaultResponsibleUserId: responsibleUserId });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

@@ -77,7 +77,7 @@ describe("teamsCatalogService", () => {
     mockCompanyPortabilityService.previewImport.mockResolvedValue({
       include: { company: false, agents: true, projects: true, issues: true, skills: true },
       targetCompanyId: "company-1",
-      targetCompanyName: "Paperclip",
+      targetCompanyName: "Lighthouse",
       collisionStrategy: "rename",
       selectedAgentSlugs: ["ceo", "cto"],
       plan: { companyAction: "none", agentPlans: [], projectPlans: [], issuePlans: [] },
@@ -88,7 +88,7 @@ describe("teamsCatalogService", () => {
       errors: [],
     });
     mockCompanyPortabilityService.importBundle.mockResolvedValue({
-      company: { id: "company-1", name: "Paperclip", action: "unchanged" },
+      company: { id: "company-1", name: "Lighthouse", action: "unchanged" },
       agents: [],
       projects: [],
       envInputs: [],
@@ -169,7 +169,7 @@ describe("teamsCatalogService", () => {
     expect(prepared.source.files[".paperclip.yaml"]).toEqual(expect.stringContaining("reportsToExistingAgentSlug: \"ceo\""));
   });
 
-  it("preserves package-declared Paperclip sidecar permissions while adding generated catalog provenance", async () => {
+  it("preserves package-declared Lighthouse sidecar permissions while adding generated catalog provenance", async () => {
     const svc = teamsCatalogService(testDb as any);
 
     const prepared = await svc.prepareCatalogTeamSource("company-1", "product-engineering");
@@ -249,7 +249,7 @@ describe("teamsCatalogService", () => {
     mockCompanyPortabilityService.previewImport.mockResolvedValueOnce({
       include: { company: false, agents: true, projects: true, issues: true, skills: true },
       targetCompanyId: "company-1",
-      targetCompanyName: "Paperclip",
+      targetCompanyName: "Lighthouse",
       collisionStrategy: "rename",
       selectedAgentSlugs: ["ceo"],
       plan: { companyAction: "none", agentPlans: [], projectPlans: [], issuePlans: [] },
@@ -285,7 +285,7 @@ describe("teamsCatalogService", () => {
 
   it("returns scoped saved-resource links while preserving warnings and skipped-resource semantics", async () => {
     mockCompanyPortabilityService.importBundle.mockResolvedValueOnce({
-      company: { id: "company-1", name: "Paperclip", action: "unchanged" },
+      company: { id: "company-1", name: "Lighthouse", action: "unchanged" },
       agents: [{ id: "saved-agent", name: "CTO 2", slug: "cto", action: "created" }, { id: null, name: "Skipped", slug: "skipped", action: "skipped" }],
       projects: [{ id: "saved-project", name: "Engineering", slug: "engineering", action: "updated" }],
       routines: [{ id: "saved-routine", title: "Weekly sync", slug: "weekly", action: "created" }],

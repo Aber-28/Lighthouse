@@ -91,7 +91,7 @@ export function createIssueQueuedCommentsHarness(prefix = "paperclip-queued-comm
     await db.insert(agents).values({
       id: agentId,
       companyId,
-      name: "Paperclip Runner",
+      name: "Lighthouse Runner",
       role: "engineer",
       status: "idle",
       adapterType: "paperclip_runner",

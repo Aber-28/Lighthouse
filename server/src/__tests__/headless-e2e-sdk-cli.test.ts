@@ -43,7 +43,7 @@ const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const databaseSuite = support.supported ? describe : describe.skip;
 
-databaseSuite("Headless Paperclip full-stack E2E (createApp + SDK + pc CLI)", () => {
+databaseSuite("Headless Lighthouse full-stack E2E (createApp + SDK + pc CLI)", () => {
   let db: ReturnType<typeof createDb>;
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let server: HttpServer;

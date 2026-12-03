@@ -38,7 +38,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 async function createRepo(cwd: string, contents: string): Promise<void> {
   await mkdir(cwd, { recursive: true });
   await git(cwd, ["init", "-b", "main"]);
-  await git(cwd, ["config", "user.name", "Paperclip Test"]);
+  await git(cwd, ["config", "user.name", "Lighthouse Test"]);
   await git(cwd, ["config", "user.email", "test@paperclip.dev"]);
   await writeFile(path.join(cwd, "README.md"), contents);
   await git(cwd, ["add", "."]);

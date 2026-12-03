@@ -12,7 +12,7 @@ describe("Google Workspace setup links and copy", () => {
     expect(JSON.stringify(app)).not.toContain(MCP_SERVERS_GUIDE);
   });
 
-  it("gives the Paperclip-managed sign-in no requirements link", () => {
+  it("gives the Lighthouse-managed sign-in no requirements link", () => {
     expect(app.docsUrl).toBeUndefined();
     expect(method("paperclip-workspace").consoleLinks?.docs).toBeUndefined();
   });

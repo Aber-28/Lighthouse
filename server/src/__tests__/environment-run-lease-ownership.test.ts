@@ -57,7 +57,7 @@ suite("environment_run_lease_active on the shared ownership path", () => {
     companyId = randomUUID();
     agentId = randomUUID();
     sandboxEnvironmentId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "ERL",
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "ERL",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "codex_local", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

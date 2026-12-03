@@ -56,7 +56,7 @@ describeEmbeddedPostgres("terminating an agent whose failed run has a scheduled 
         entrypoints: { worker: "dist/worker.js" },
         environmentDrivers: [{ driverKey: "fake-plugin", kind: "sandbox_provider", displayName: "Fake Plugin",
           configSchema: { type: "object" } }] } } as never);
-    await db.insert(companies).values({ id: companyId, name: "Paperclip",
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`, requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "OpenCoder", role: "engineer", status: "idle",
       adapterType: "paperclip_runner", adapterConfig: { provider: "opencode" }, runtimeConfig: {}, permissions: {} });

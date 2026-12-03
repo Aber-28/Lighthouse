@@ -43,7 +43,7 @@ const META_VERSION = "io.modelcontextprotocol/protocolVersion";
 const META_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities";
 
 describe("MCP Tasks protocol", () => {
-  it("declares the tasks extension only where Paperclip can wait on a task", () => {
+  it("declares the tasks extension only where Lighthouse can wait on a task", () => {
     const headers = { "MCP-Protocol-Version": MCP_MODERN_PROTOCOL_VERSION };
     const call = JSON.parse(mcpHttpRequestInit(headers, { id: 1, method: "tools/call", params: { name: "x" } }, { declareTasks: true }).body);
     expect(call.params._meta[META_CAPABILITIES].extensions[MCP_TASKS_EXTENSION_ID]).toEqual({});

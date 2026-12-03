@@ -366,7 +366,7 @@ function configureChannelsSubtree(cmd: Command, opts: { forceBoard: boolean }): 
       .option("--max-lease <dur>", "Maximum lease duration (e.g. 1h)")
       .option("--max-attempts <n>", "Max claim attempts before poison-pill block", (v) => Number.parseInt(v, 10))
       .option("--ordering <mode>", "Queue ordering (priority_fifo or strict_fifo)")
-      .option("--managed-pool <agent>", "Bind a managed Paperclip agent to auto-drain this channel")
+      .option("--managed-pool <agent>", "Bind a managed Lighthouse agent to auto-drain this channel")
       .option("--max-concurrency <n>", "Max concurrent tasks for --managed-pool (default: 1)", (v) => Number.parseInt(v, 10))
       .option("--clear-managed-pool", "Remove managed pool binding from this channel")
       .action(

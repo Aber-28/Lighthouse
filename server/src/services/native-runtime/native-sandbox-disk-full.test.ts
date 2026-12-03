@@ -88,7 +88,7 @@ describe("a run setup that the sandbox provider refused because the sandbox disk
     expect(isSandboxProviderDiskFullError(new Error("setup failed", { cause: launch }))).toBe(true);
   });
 
-  it("keeps a full disk on the Paperclip host and other plugin errors as they are", () => {
+  it("keeps a full disk on the Lighthouse host and other plugin errors as they are", () => {
     const hostDisk = Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" });
     expect(isSandboxProviderDiskFullError(hostDisk)).toBe(false);
     expect(isSandboxProviderDiskFullError(new JsonRpcCallError({ code: PLUGIN_RPC_ERROR_CODES.WORKER_ERROR,

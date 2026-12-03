@@ -145,7 +145,7 @@ describeEmbeddedPostgres("chat channels: slack ingress and threads", () => {
     }
   });
 
-  it("mirrors Paperclip messages with user attribution and returns only the selected Slack reply", async () => {
+  it("mirrors Lighthouse messages with user attribution and returns only the selected Slack reply", async () => {
     await instanceSettingsService(db).updateExperimental({ enableChatConnectors: true });
     const fixture = await seedCompany();
     const { callbacks, endpoint, runtime, service, wakeup } = await configuredSlackEndpoint(fixture);
@@ -168,7 +168,7 @@ describeEmbeddedPostgres("chat channels: slack ingress and threads", () => {
       { authorType: "user", mirrorToSlack: true, clientRequestId })).id).toBe(comment.id);
     await service.processPendingPublications();
     expect(runtime.endpoints.get(endpoint.id)!.posts).toEqual([
-      { threadId: channel.thread.id, text: "**Owner User (via Paperclip)**\n\nPlease make the plan" },
+      { threadId: channel.thread.id, text: "**Owner User (via Lighthouse)**\n\nPlease make the plan" },
     ]);
     const runId = randomUUID();
     await db.insert(heartbeatRuns).values({ id: runId, companyId: fixture.companyId, agentId: fixture.assignedAgentId,
@@ -183,7 +183,7 @@ describeEmbeddedPostgres("chat channels: slack ingress and threads", () => {
     await service.processPendingPublications();
     await service.processPendingPublications();
     expect(runtime.endpoints.get(endpoint.id)!.posts.map(post => post.text)).toEqual([
-      "**Owner User (via Paperclip)**\n\nPlease make the plan", "The plan is ready.",
+      "**Owner User (via Lighthouse)**\n\nPlease make the plan", "The plan is ready.",
     ]);
     // The explicit Board composer uses the same mirror and a durable wakeup.
     workWake.mockClear();
@@ -256,7 +256,7 @@ describeEmbeddedPostgres("chat channels: slack ingress and threads", () => {
     await service.processPendingPublications();
     if (change === "later-cancelled") {
       expect(runtime.endpoints.get(endpoint.id)!.posts.map(post => post.text)).toEqual([
-        "**Owner User (via Paperclip)**\n\nQueued before access changed", "Queued final before access changed",
+        "**Owner User (via Lighthouse)**\n\nQueued before access changed", "Queued final before access changed",
       ]);
     } else {
       expect(runtime.endpoints.get(endpoint.id)!.posts).toEqual([]);

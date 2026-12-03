@@ -78,7 +78,7 @@ it.each([
   try {
     const result = await startRuntimeServicesForWorkspaceControl({
       invocationId: "readiness-rejection-test",
-      actor: { id: null, name: "Paperclip", companyId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
+      actor: { id: null, name: "Lighthouse", companyId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
       issue: null,
       workspace: {
         baseCwd: home, cwd: home, source: "project_primary", projectId: null,

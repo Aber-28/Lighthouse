@@ -59,6 +59,59 @@ LEDGER_DIR="$HOME/.local/share/lighthouse-install"
 LEDGER="$LEDGER_DIR/installed"
 record() { mkdir -p "$LEDGER_DIR" && printf '%s\n' "$1" >> "$LEDGER"; }   # what we add, for uninstall-fork.sh
 
+# ---- progress display -------------------------------------------------------------------------------------------
+# progress N: an overall bar by step. run "label" cmd...: runs a long command with a live line (spinner, time passed,
+# the command's latest output) so you can see it is still working. The full output goes to a log file and is shown
+# if the command fails. The bar counts steps; it does not guess how long a step takes.
+STEP_TOTAL=5
+RUNLOG_DIR="$LEDGER_DIR"
+FULLLOG="$LEDGER_DIR/install.log"
+fmt_time() { printf '%d:%02d' $(( $1 / 60 )) $(( $1 % 60 )); }
+progress() {
+  local now=$1 width=24 filled i bar=""
+  filled=$(( now * width / STEP_TOTAL ))
+  for (( i = 0; i < width; i++ )); do if [ "$i" -lt "$filled" ]; then bar+="#"; else bar+="-"; fi; done
+  printf '\n[lighthouse] [%s] %d%%  (step %d of %d)\n' "$bar" $(( now * 100 / STEP_TOTAL )) "${2:-$now}" "$STEP_TOTAL"
+}
+stepmsg() { local n=$1; shift; progress $(( n - 1 )) "$n"; log "Step $n of $STEP_TOTAL: $*"; }
+run() {
+  local label="$1"; shift
+  mkdir -p "$RUNLOG_DIR"
+  local runlog; runlog="$(mktemp "$RUNLOG_DIR/run.XXXXXX")"
+  local start=$SECONDS pid rc=0 i=0 spin='|/-\' cols last
+  "$@" </dev/null >"$runlog" 2>&1 &
+  pid=$!
+  if [ -t 1 ]; then
+    cols="$(tput cols 2>/dev/null || echo 80)"
+    while kill -0 "$pid" 2>/dev/null; do
+      last="$(tail -n 1 "$runlog" 2>/dev/null | tr '\r' '\n' | tail -n 1 | tr -cd '[:print:]' | cut -c1-$(( cols - 16 )))"
+      printf '\r\033[K  %s %s  %s' "${spin:$(( i++ % 4 )):1}" "$(fmt_time $(( SECONDS - start )))" "$last"
+      sleep 1
+    done
+    printf '\r\033[K'
+  else
+    local next=20
+    while kill -0 "$pid" 2>/dev/null; do
+      sleep 1
+      if [ $(( SECONDS - start )) -ge "$next" ] && kill -0 "$pid" 2>/dev/null; then
+        log "$label: still working ($(fmt_time $(( SECONDS - start ))))"; next=$(( next + 20 ))
+      fi
+    done
+  fi
+  wait "$pid" || rc=$?
+  { printf '== %s (%s)\n' "$label" "$(date '+%F %T')"; cat "$runlog"; } >> "$FULLLOG" 2>/dev/null || true
+  if [ "$rc" -ne 0 ]; then
+    printf '[lighthouse] %s failed (exit %d, after %s). Last lines:\n' "$label" "$rc" "$(fmt_time $(( SECONDS - start )))" >&2
+    tail -n 40 "$runlog" >&2
+    printf '[lighthouse] Full log: %s\n' "$FULLLOG" >&2
+    rm -f "$runlog"
+    return "$rc"
+  fi
+  rm -f "$runlog"
+  log "$label: done in $(fmt_time $(( SECONDS - start )))"
+}
+
+
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 usage() { sed -n '2,/^set -euo/p' "$0" 2>/dev/null | sed '$d' | sed 's/^# \{0,1\}//' || true; }
@@ -79,6 +132,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+[ "$UPDATE" = "1" ] && STEP_TOTAL=4
 case "$BIND" in loopback|lan|tailnet) ;; *) fail "--bind must be loopback, lan or tailnet" ;; esac
 case "$REPO" in */*) ;; *) fail "--repo must look like owner/name" ;; esac
 [ "$(id -u)" -ne 0 ] || log "Running as root. A normal user is safer, and Claude and Codex sign-ins belong to that user."
@@ -295,7 +349,8 @@ install_node() {
   line="$(grep -E "[[:space:]]node-v[0-9.]+-linux-$arch\.tar\.gz\$" "$tmp/SHASUMS256.txt" | head -n1)"
   [ -n "$line" ] || { rm -rf "$tmp"; fail "Could not find a Node 24 download for linux-$arch."; }
   sha="${line%% *}"; file="${line##* }"
-  curl -fsSL "$NODE_MIRROR/$file" -o "$tmp/$file" || { rm -rf "$tmp"; fail "Could not download $file."; }
+  if [ -t 1 ]; then CURLP="--progress-bar"; else CURLP="-s"; fi
+  curl -fSL $CURLP "$NODE_MIRROR/$file" -o "$tmp/$file" || { rm -rf "$tmp"; fail "Could not download $file."; }
   (cd "$tmp" && printf '%s  %s\n' "$sha" "$file" | sha256sum -c - >/dev/null 2>&1) || { rm -rf "$tmp"; fail "The Node download did not match its checksum, so it was not used."; }
   dest="$HOME/.local/lib/nodejs"
   rm -rf "$dest"; mkdir -p "$dest" "$HOME/.local/bin"
@@ -306,25 +361,25 @@ install_node() {
 }
 
 if node_ok; then
-  log "Step 1 of 5: Node $(node --version) is already installed."
+  stepmsg 1 "Node $(node --version) is already installed."
 else
-  if command -v node >/dev/null 2>&1; then log "Step 1 of 5: Node $(node --version) is too old, Node 24.11 or newer is needed."
-  else log "Step 1 of 5: Node was not found."; fi
+  if command -v node >/dev/null 2>&1; then stepmsg 1 "Node $(node --version) is too old, Node 24.11 or newer is needed."
+  else stepmsg 1 "Node was not found."; fi
   install_node
 fi
 node_ok || fail "Node 24.11 or newer is still not available (found: $(node --version 2>/dev/null || echo none)). Check that ~/.local/bin comes first in PATH."
 log "Using Node $(node --version) from $(command -v node)"
 if ! command -v corepack >/dev/null 2>&1; then
   log "Adding corepack (needed to build)"
-  npm install -g --prefix "$HOME/.local" corepack </dev/null || fail "Could not install corepack."
+  run "Adding corepack" npm install -g --prefix "$HOME/.local" corepack || fail "Could not install corepack."
   hash -r
 fi
 
 # 2. Rust (for packages/paperclip-runner: paperclip-runnerd is built with cargo build --release)
 if rust_ok; then
-  log "Step 2 of 5: Rust is already installed ($(cargo --version 2>/dev/null))."
+  stepmsg 2 "Rust is already installed ($(cargo --version 2>/dev/null))."
 else
-  log "Step 2 of 5: installing Rust with rustup (for your user only, in ~/.cargo and ~/.rustup)"
+  stepmsg 2 "installing Rust with rustup (for your user only, in ~/.cargo and ~/.rustup)"
   FRESH_RUST=0
   if [ ! -e "$HOME/.cargo" ] && [ ! -e "$HOME/.rustup" ]; then FRESH_RUST=1; fi
   RUSTUP_TMP="$(mktemp -d)"
@@ -332,7 +387,7 @@ else
   # and sh would get an empty script.
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$RUSTUP_TMP/rustup-init.sh" \
     || { rm -rf "$RUSTUP_TMP"; fail "Could not download the rustup installer from https://sh.rustup.rs."; }
-  sh "$RUSTUP_TMP/rustup-init.sh" -y --profile minimal --no-modify-path </dev/null \
+  run "Installing Rust" sh "$RUSTUP_TMP/rustup-init.sh" -y --profile minimal --no-modify-path \
     || { rm -rf "$RUSTUP_TMP"; fail "The rustup install failed. Run it by hand to see why: https://rustup.rs"; }
   rm -rf "$RUSTUP_TMP"
   if [ "$FRESH_RUST" = "1" ]; then : > "$HOME/.cargo/.installed-by-lighthouse"; fi
@@ -343,15 +398,15 @@ fi
 
 # 3. Claude Code and Codex apps (sign-in only, no API keys)
 if [ "$AI_APPS" = "1" ]; then
-  log "Step 3 of 5: checking the Claude Code and Codex apps"
+  stepmsg 3 "checking the Claude Code and Codex apps"
   mkdir -p "$HOME/.local/bin"
   if ! command -v claude >/dev/null 2>&1; then
     log "Installing Claude Code"
-    npm install -g --prefix "$HOME/.local" --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code </dev/null || log "Could not install Claude Code. Install it by hand later."
+    run "Installing Claude Code" npm install -g --prefix "$HOME/.local" --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code || log "Could not install Claude Code. Install it by hand later."
   fi
   if ! command -v codex >/dev/null 2>&1; then
     log "Installing Codex"
-    npm install -g --prefix "$HOME/.local" @openai/codex </dev/null || log "Could not install Codex. Install it by hand later."
+    run "Installing Codex" npm install -g --prefix "$HOME/.local" @openai/codex || log "Could not install Codex. Install it by hand later."
   fi
   hash -r
   for app in claude codex; do
@@ -359,12 +414,12 @@ if [ "$AI_APPS" = "1" ]; then
     else log "Warning: $app is installed but did not run. Try: $app --version"; fi
   done
 else
-  log "Step 3 of 5: skipped (--no-ai-apps)"
+  stepmsg 3 "skipped (--no-ai-apps)"
 fi
 
 # 4u. Update mode: update the existing install, then stop (no questions, no first-time setup)
 if [ "$UPDATE" = "1" ]; then
-  log "Step 4 of 4: updating Lighthouse"
+  stepmsg 4 "updating Lighthouse"
   if ! command -v paperclipai >/dev/null 2>&1; then
     fail "paperclipai is not installed here. Run the installer instead: curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh | bash"
   fi
@@ -375,24 +430,26 @@ if [ "$UPDATE" = "1" ]; then
     10)
       # A newer commit exists. This backs up the database first, builds, restarts the service,
       # checks it, and goes back to the old version by itself if the new one does not start.
-      paperclipai update --yes </dev/null || fail "The update failed and the old version was kept. Send the lines above. To see what is running: paperclipai service status"
+      run "Updating Lighthouse (database backup, build, restart; several minutes)" paperclipai update --yes || fail "The update failed and the old version was kept. Send the lines above. To see what is running: paperclipai service status"
       ;;
     *)
       log "This install is not tracked by 'paperclipai update' (exit $RC); reinstalling from $REPO ($REF) instead."
-      npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes </dev/null \
+      run "Reinstalling Lighthouse (several minutes)" npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes \
         || fail "The reinstall failed. Send the lines above."
       hash -r
       if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
       ;;
   esac
   paperclipai service status </dev/null 2>&1 | sed -n '1,14p' || true
+  progress "$STEP_TOTAL"
   log "Done. Your data, settings and allowed host names were kept."
   return 0
 fi
 
 # 4. This fork, from GitHub
-log "Step 4 of 5: installing $REPO ($REF)"
-npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes </dev/null
+stepmsg 4 "installing $REPO ($REF)"
+run "Building Lighthouse (this is the long step; it can take several minutes)" npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes \
+  || fail "The build failed. The lines above say why. Send them to get help."
 hash -r
 command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"
 
@@ -410,7 +467,7 @@ fi
 FQDN_NAME=$(printf '%s' "$FQDN_NAME" | sed -e 's#^[a-zA-Z]*://##' -e 's#[/:].*$##' | tr 'A-Z' 'a-z')
 case "$FQDN_NAME" in *[!a-z0-9.-]*) fail "That domain name has odd characters: $FQDN_NAME" ;; esac
 
-log "Step 5 of 5: first-time setup (reachable as: $BIND)"
+stepmsg 5 "first-time setup (reachable as: $BIND)"
 ARGS=(onboard --yes --bind "$BIND")
 if [ "$SERVICE" = "1" ]; then ARGS+=(--install-service); else ARGS+=(--no-install-service); fi
 paperclipai "${ARGS[@]}" </dev/null
@@ -446,6 +503,7 @@ else
   URLS+=("http://localhost:$PORT")
 fi
 
+progress "$STEP_TOTAL"
 log "Done."
 printf '\n  Open Lighthouse here:\n'
 for U in "${URLS[@]}"; do printf '    %s\n' "$U"; done

@@ -72,7 +72,7 @@ describeEmbeddedPostgres("emitAgentTaskRun", () => {
     agentId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Lighthouse",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
       defaultResponsibleUserId: "responsible-user",
@@ -392,7 +392,7 @@ describeEmbeddedPostgres("emitAgentTaskRun", () => {
     { adapterConfig: { provider: "opencode" }, adapterType: "opencode_local" },
     { adapterConfig: { provider: "acpx", acpxAgent: "copilot" }, adapterType: "copilot_runtime" },
     { adapterConfig: { provider: "acpx", acpxAgent: "antigravity" }, adapterType: "antigravity_runtime" },
-  ])("reports a Paperclip runner agent's underlying harness $adapterType as adapterType", async ({ adapterConfig, adapterType }) => {
+  ])("reports a Lighthouse runner agent's underlying harness $adapterType as adapterType", async ({ adapterConfig, adapterType }) => {
     await seedCompanyAndAgent({ adapterType: "paperclip_runner", adapterConfig });
     const [run] = await db.insert(heartbeatRuns).values({ companyId, agentId, status: "succeeded" }).returning();
 
@@ -535,7 +535,7 @@ describe("agentRunFailureCause", () => {
   });
 });
 
-describe("Paperclip runner adapter_type coverage", () => {
+describe("Lighthouse runner adapter_type coverage", () => {
   it.each(["agent.task_run", "agent.task_completed"] as const)("lists every runner harness in the %s adapter_type contract", (event) => {
     const contract = Object.keys(PAPERCLIP_ENUM_DESCRIPTIONS[event].adapter_type);
     const harnesses = [

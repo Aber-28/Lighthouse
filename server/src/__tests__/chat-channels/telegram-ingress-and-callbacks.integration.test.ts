@@ -665,9 +665,9 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
         commands: [
           {
             command: "task",
-            description: "Start or continue a Paperclip task",
+            description: "Start or continue a Lighthouse task",
           },
-          { command: "status", description: "Show the active Paperclip task" },
+          { command: "status", description: "Show the active Lighthouse task" },
           {
             command: "new",
             description: "Start a new task after the current one",
@@ -751,7 +751,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
             result: {
               id: botId,
               username: "paperclip_maintenance_bot",
-              first_name: "Paperclip Maintenance",
+              first_name: "Lighthouse Maintenance",
             },
           }),
           { status: 200, headers: { "content-type": "application/json" } },
@@ -989,7 +989,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
             result: {
               id: botId,
               username: "paperclip_maintenance_race_bot",
-              first_name: "Paperclip Maintenance Race",
+              first_name: "Lighthouse Maintenance Race",
             },
           }),
           { status: 200, headers: { "content-type": "application/json" } },
@@ -1132,7 +1132,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
       },
       channelData: {
         tenant: { id: teamsTenantId },
-        team: { id: "team-1", name: "Paperclip" },
+        team: { id: "team-1", name: "Lighthouse" },
         channel: { id: "channel-1", name: "Engineering" },
       },
     });
@@ -1835,7 +1835,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
       expect.objectContaining({ state: "active", sessionGeneration: 1 }),
     ]);
     expect(runtime.endpoints.get(endpoint.id)?.posts[0]?.text).toBe(
-      "Send your request to start a new Paperclip task.",
+      "Send your request to start a new Lighthouse task.",
     );
     // Command-only acknowledgements have no run whose final reply can retire
     // a processing reaction. The subsequent task message has its own receipt.
@@ -2012,7 +2012,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
     expect(delivery).toMatchObject({
       state: "filtered",
       principalId: null,
-      redactedError: "Destination is not enabled in Paperclip",
+      redactedError: "Destination is not enabled in Lighthouse",
       normalizedEvent: {
         filtering: { contentRetained: false },
         message: { providerMessageId: messageId },
@@ -2332,7 +2332,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
             method: "sendMessage",
             body: {
               chat_id: "-100123",
-              text: "This Paperclip action is no longer available. Open the linked task or ask an operator to link this account.",
+              text: "This Lighthouse action is no longer available. Open the linked task or ask an operator to link this account.",
               ephemeral_message_parameters: {
                 receiver_user_id: 456,
                 callback_query_id: "native-private-callback-1",
@@ -2541,7 +2541,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
             method: "sendMessage",
             body: {
               chat_id: "456",
-              text: "This Paperclip action is no longer available. Open the linked task or ask an operator to link this account.",
+              text: "This Lighthouse action is no longer available. Open the linked task or ask an operator to link this account.",
             },
           },
         ]);
@@ -2905,7 +2905,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
       runtime.endpoints.get(endpoint.id)?.posts.map((post) => post.text),
     ).toEqual([
       "old-generation-final",
-      "Send your request to start a new Paperclip task.",
+      "Send your request to start a new Lighthouse task.",
     ]);
     await expect(service.listConversations(endpoint.id)).resolves.toEqual([
       expect.objectContaining({ id: oldConversation.id, state: "completed" }),
@@ -2971,7 +2971,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
       runtime.endpoints.get(endpoint.id)?.posts.map((post) => post.text),
     ).toEqual([
       "old-generation-final",
-      "Send your request to start a new Paperclip task.",
+      "Send your request to start a new Lighthouse task.",
       "new-generation-final",
     ]);
     expect(
@@ -3458,7 +3458,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
             result: {
               id: 884422,
               username: "paperclip_lease_reclaim_bot",
-              first_name: "Paperclip Lease Reclaim",
+              first_name: "Lighthouse Lease Reclaim",
             },
           }),
           { status: 200, headers: { "content-type": "application/json" } },
@@ -3634,7 +3634,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
             result: {
               id: 884423,
               username: "paperclip_removal_reclaim_bot",
-              first_name: "Paperclip Removal Reclaim",
+              first_name: "Lighthouse Removal Reclaim",
             },
           }),
           { status: 200, headers: { "content-type": "application/json" } },
@@ -4092,7 +4092,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
         principalId: principal.id,
         state: "filtered",
         attempts: 1,
-        redactedError: "External action denied by Paperclip authorization",
+        redactedError: "External action denied by Lighthouse authorization",
         normalizedEvent: {
           providerEventId: expect.stringMatching(
             /^action-denied:[a-f0-9]{64}$/,
@@ -4115,7 +4115,7 @@ describeEmbeddedPostgres("chat channels: telegram ingress and callbacks", () => 
           kind: "delivery",
           status: "filtered",
           summary: "action ignored",
-          detail: "External action denied by Paperclip authorization",
+          detail: "External action denied by Lighthouse authorization",
           replayable: false,
         }),
       ]),

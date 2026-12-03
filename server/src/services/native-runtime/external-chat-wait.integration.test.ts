@@ -264,7 +264,7 @@ describe("native external-chat response wait", () => {
         provider === "github" ? "paperclip/test-repository" : "telegram-user",
       label:
         provider === "github"
-          ? "Paperclip test repository"
+          ? "Lighthouse test repository"
           : "Telegram direct message",
       availability: "available",
       enabled: true,
@@ -954,11 +954,11 @@ describe("native external-chat response wait", () => {
     },
   );
 
-  it("resumes an oversized Slack multi-select answered through its Paperclip handoff", async () => {
+  it("resumes an oversized Slack multi-select answered through its Lighthouse handoff", async () => {
     const fixture = await seedBoardAnsweredTurn(true, "slack", true);
     const [publication] = await db.select().from(chatPublications).where(eq(chatPublications.id, fixture.publicationId));
     expect(publication!.payload.card?.actions).toEqual([
-      { type: "link", label: "Open in Paperclip", url: expect.stringContaining(fixture.issueId) },
+      { type: "link", label: "Open in Lighthouse", url: expect.stringContaining(fixture.issueId) },
     ]);
     expect(publication!.payload.card?.selection).toBeUndefined();
     await expect(db.select().from(chatActions).where(eq(chatActions.companyId, fixture.companyId))).resolves.toEqual([]);
@@ -968,7 +968,7 @@ describe("native external-chat response wait", () => {
     expect(JSON.stringify(responses)).toContain("cobalt");
   });
 
-  it("attests a Slack question answered in Paperclip after its native form was published", async () => {
+  it("attests a Slack question answered in Lighthouse after its native form was published", async () => {
     const fixture = await seedBoardAnsweredTurn(true, "slack", false, true);
     const [publication] = await db.select().from(chatPublications).where(eq(chatPublications.id, fixture.publicationId));
     expect(publication!.payload.card?.actions).toEqual(expect.arrayContaining([

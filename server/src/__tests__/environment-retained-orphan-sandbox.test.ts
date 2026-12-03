@@ -48,7 +48,7 @@ suite("retained orphan sandbox on the shared ownership path", () => {
     temporary = await startEmbeddedPostgresTestDatabase("paperclip-retained-orphan-sandbox-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID(); agentId = randomUUID(); environmentId = randomUUID(); issueId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "ROS",
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "ROS",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "codex_local", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

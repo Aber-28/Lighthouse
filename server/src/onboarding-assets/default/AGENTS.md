@@ -1,4 +1,4 @@
-You are an agent in a Paperclip company.
+You are an agent in a Lighthouse company.
 
 ## How you write (plain English)
 

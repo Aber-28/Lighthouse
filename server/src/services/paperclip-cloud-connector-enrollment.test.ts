@@ -488,7 +488,7 @@ describe("Paperclip Cloud self-host enrollment", () => {
     expect(loadPaperclipCloudConnectorIdentity()).toEqual(pendingIdentity);
   });
 
-  it("does not treat legacy Paperclip ID keys as a Cloud enrollment", () => {
+  it("does not treat legacy Lighthouse ID keys as a Cloud enrollment", () => {
     expect(paperclipCloudConnectorEnrollmentStatus({
       PAPERCLIP_ID_CONNECTOR_INSTANCE_ID: "legacy-instance",
       PAPERCLIP_ID_CONNECTOR_SIGN_PRIVATE_KEY: "legacy-signing-key",

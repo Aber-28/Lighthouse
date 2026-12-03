@@ -12,6 +12,7 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 | Decision | Why |
 | --- | --- |
 | Fork Paperclip, do not rewrite | About 1.8 million lines of TypeScript and a large database layer; reliability matters more than a small codebase |
+| Rebrand the visible text only, with a script | Chosen by Malcolm after the options were shown. Safe for the installer and upstream merges; `scripts/lighthouse-rebrand.py` repeats it |
 | Keep internal names (`paperclip`, `paperclipai`) | Renaming 265+ UI files and packages would make every upstream update a painful merge, and would break tests that check the text |
 | Rename only what is visible (tab title, app name, README) | Cheap, and keeps merges easy |
 | Drop the old Dungeon Keeper vault | Paperclip has its own secrets handling, judged better |

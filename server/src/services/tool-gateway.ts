@@ -1369,9 +1369,9 @@ const BUILTIN_TOOLS: ToolGatewayDescriptor[] = [
   },
   {
     name: "paperclip-self:list_my_issues",
-    displayName: "List my Paperclip issues",
+    displayName: "List my Lighthouse issues",
     description:
-      "Paperclip self-MCP read fixture that lists the authenticated agent's current issues.",
+      "Lighthouse self-MCP read fixture that lists the authenticated agent's current issues.",
     parametersSchema: {
       type: "object",
       properties: { limit: { type: "number" } },
@@ -1385,7 +1385,7 @@ const BUILTIN_TOOLS: ToolGatewayDescriptor[] = [
     name: "paperclip-self:get_issue_context",
     displayName: "Get issue context",
     description:
-      "Paperclip self-MCP read fixture that returns scoped issue context and plan document metadata.",
+      "Lighthouse self-MCP read fixture that returns scoped issue context and plan document metadata.",
     parametersSchema: {
       type: "object",
       properties: { issueId: { type: "string" } },
@@ -1429,7 +1429,7 @@ const VIRTUAL_SEARCH_TOOLS: ToolGatewayDescriptor = {
   name: "search_tools",
   displayName: "Search available tools",
   description:
-    "Search the tools available through this Paperclip gateway without loading every target tool into the tool list.",
+    "Search the tools available through this Lighthouse gateway without loading every target tool into the tool list.",
   parametersSchema: {
     type: "object",
     properties: {
@@ -1447,7 +1447,7 @@ const VIRTUAL_RUN_TOOL: ToolGatewayDescriptor = {
   name: "run_tool",
   displayName: "Run a selected tool",
   description:
-    "Run a target tool by name after Paperclip applies the target tool's profile, policy, approval, and rate-limit checks.",
+    "Run a target tool by name after Lighthouse applies the target tool's profile, policy, approval, and rate-limit checks.",
   parametersSchema: {
     type: "object",
     properties: {
@@ -3984,7 +3984,7 @@ export function createToolGatewayService(
       if (!session.agentId) {
         throw new ToolGatewayHttpError(
           403,
-          "Paperclip self tools require an agent-scoped gateway session",
+          "Lighthouse self tools require an agent-scoped gateway session",
           "agent_context_required",
         );
       }
@@ -4017,7 +4017,7 @@ export function createToolGatewayService(
       if (!session.agentId) {
         throw new ToolGatewayHttpError(
           403,
-          "Paperclip self tools require an agent-scoped gateway session",
+          "Lighthouse self tools require an agent-scoped gateway session",
           "agent_context_required",
         );
       }
@@ -5220,7 +5220,7 @@ export function createToolGatewayService(
       detailsMarkdown:
         grantKind === "organization"
           ? "Vercel Connect reports that the shared organization identity needs authorization."
-          : "This run needs your personal authorization. Paperclip will not use another user's identity.",
+          : "This run needs your personal authorization. Lighthouse will not use another user's identity.",
       target: {
         type: "custom" as const,
         key: `connection-authorization:${createHash("sha256").update(idempotencyKey).digest("hex")}`,
@@ -6268,7 +6268,7 @@ export function createToolGatewayService(
         const versions = asRecord(outcome)?.supportedVersions;
         if (!Array.isArray(versions)) return MCP_PROTOCOL_VERSION;
         const selected = selectMcpProtocolVersion(versions);
-        if (!selected) throw stdioProtocolError("This app uses an MCP version Paperclip does not support yet.", { connectionId: input.connection.id });
+        if (!selected) throw stdioProtocolError("This app uses an MCP version Lighthouse does not support yet.", { connectionId: input.connection.id });
         return selected;
       } catch (error) {
         if (!(error instanceof ToolGatewayHttpError) || error.reasonCode !== "local_stdio_protocol_error") throw error;
@@ -6276,7 +6276,7 @@ export function createToolGatewayService(
         if (!modernError) return MCP_PROTOCOL_VERSION;
         if (modernError.code !== MCP_ERROR_UNSUPPORTED_PROTOCOL_VERSION || !modernError.supported) return MCP_MODERN_PROTOCOL_VERSION;
         const selected = selectMcpProtocolVersion(modernError.supported);
-        if (!selected) throw stdioProtocolError("This app uses an MCP version Paperclip does not support yet.", { connectionId: input.connection.id });
+        if (!selected) throw stdioProtocolError("This app uses an MCP version Lighthouse does not support yet.", { connectionId: input.connection.id });
         return selected;
       } finally {
         clearTimeout(probeTimer);
@@ -6361,7 +6361,7 @@ export function createToolGatewayService(
     if (mcpInputRequired(result)) {
       throw new ToolGatewayHttpError(
         409,
-        "This app needs information Paperclip can't collect yet. Complete the step in the app, then try again.",
+        "This app needs information Lighthouse can't collect yet. Complete the step in the app, then try again.",
         "provider_input_required",
         { connectionId: input.connection.id, catalogEntryId: input.entry?.id ?? null },
       );
@@ -6579,7 +6579,7 @@ export function createToolGatewayService(
     if (mcpInputRequired(record.result)) {
       throw new ToolGatewayHttpError(
         409,
-        "This app needs information Paperclip can't collect yet. Complete the step in the app, then try again.",
+        "This app needs information Lighthouse can't collect yet. Complete the step in the app, then try again.",
         "provider_input_required",
         { connectionId: input.connection.id, method: input.method },
       );
@@ -7144,10 +7144,10 @@ export function createToolGatewayService(
   function elicitationRefusedError(appName: string, built: { reason: "sensitive" | "unsupported" }, invocationId?: string) {
     return built.reason === "sensitive"
       ? new ToolGatewayHttpError(409,
-        `${appName} asked for a password, key, or other secret in a form. Paperclip doesn't collect secrets that way, so nothing was shown. The app must ask for it through a secure link instead.`,
+        `${appName} asked for a password, key, or other secret in a form. Lighthouse doesn't collect secrets that way, so nothing was shown. The app must ask for it through a secure link instead.`,
         "elicitation_sensitive_refused", invocationId ? { invocationId } : undefined)
       : new ToolGatewayHttpError(409,
-        `${appName} asked a question Paperclip can't show in the task chat. Complete this step in ${appName}, then try again.`,
+        `${appName} asked a question Lighthouse can't show in the task chat. Complete this step in ${appName}, then try again.`,
         "elicitation_unsupported", invocationId ? { invocationId } : undefined);
   }
 
@@ -7184,7 +7184,7 @@ export function createToolGatewayService(
   function elicitationWaitError(appName: string, details: Record<string, unknown>) {
     return new ToolGatewayHttpError(
       409,
-      `${appName} asked a question, and it is waiting for a person in the task chat. Paperclip wakes you when it is answered; then call this tool again with the same arguments to continue. Don't ask the question yourself.`,
+      `${appName} asked a question, and it is waiting for a person in the task chat. Lighthouse wakes you when it is answered; then call this tool again with the same arguments to continue. Don't ask the question yourself.`,
       "elicitation_required",
       details,
     );
@@ -7194,7 +7194,7 @@ export function createToolGatewayService(
     await db.update(toolInvocations).set({
       status: "awaiting_approval",
       errorCode: "elicitation_required",
-      errorMessage: "The app asked a question; Paperclip put it in the task chat for a person to answer.",
+      errorMessage: "The app asked a question; Lighthouse put it in the task chat for a person to answer.",
       updatedAt: new Date(),
     }).where(eq(toolInvocations.id, invocationId));
   }
@@ -7670,7 +7670,7 @@ export function createToolGatewayService(
 
   function mcpTaskPendingError() {
     return new ToolGatewayHttpError(504,
-      "The app is still working on this. Paperclip keeps track of it: call this tool again with the same arguments to get the result. Changing the arguments starts the work over.",
+      "The app is still working on this. Lighthouse keeps track of it: call this tool again with the same arguments to get the result. Changing the arguments starts the work over.",
       "provider_task_pending");
   }
   function mcpTaskExpiredError() {
@@ -7680,7 +7680,7 @@ export function createToolGatewayService(
   }
   function mcpTaskCancelledError(byRun = false) {
     return new ToolGatewayHttpError(409, byRun
-      ? "The run was stopped, so Paperclip asked the app to cancel this action."
+      ? "The run was stopped, so Lighthouse asked the app to cancel this action."
       : "This action was cancelled before it finished. Run it again if it is still needed.",
     "provider_task_cancelled");
   }
@@ -7691,7 +7691,7 @@ export function createToolGatewayService(
   }
   function mcpTaskNeedsInputError() {
     return new ToolGatewayHttpError(409,
-      "This app needs information Paperclip can't collect yet. Complete the step in the app, then call this tool again with the same arguments.",
+      "This app needs information Lighthouse can't collect yet. Complete the step in the app, then call this tool again with the same arguments.",
       "provider_input_required");
   }
 
@@ -8522,7 +8522,7 @@ export function createToolGatewayService(
         throw new ToolGatewayHttpError(
           409,
           minted
-            ? "AWS refused the saved credentials, and Paperclip has made new ones. Retry the action explicitly; the original call was not replayed."
+            ? "AWS refused the saved credentials, and Lighthouse has made new ones. Retry the action explicitly; the original call was not replayed."
             : "The provider rejected the saved OAuth token, which has now been refreshed. Retry the action explicitly; the original call was not replayed.",
           minted ? "credentials_refreshed_retry_required" : "oauth_refreshed_retry_required",
           { connectionId: connection.id, catalogEntryId: entry.id, execution },
@@ -9149,7 +9149,7 @@ export function createToolGatewayService(
         if (!pending.answerable) {
           throw new ToolGatewayHttpError(
             409,
-            "This app needs information Paperclip can't collect yet. Complete the step in the app, then try again.",
+            "This app needs information Lighthouse can't collect yet. Complete the step in the app, then try again.",
             "provider_input_required",
             { connectionId: connection.id, catalogEntryId: entry.id, execution },
           );
@@ -9415,7 +9415,7 @@ export function createToolGatewayService(
             },
           },
         },
-        notes: ["Use the full Paperclip origin before the endpoint path."],
+        notes: ["Use the full Lighthouse origin before the endpoint path."],
       },
       {
         client: "claude_desktop",
@@ -9475,7 +9475,7 @@ export function createToolGatewayService(
             },
           },
         },
-        notes: ["Use the full Paperclip origin before the endpoint path."],
+        notes: ["Use the full Lighthouse origin before the endpoint path."],
       },
     ];
   }

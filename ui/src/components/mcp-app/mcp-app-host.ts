@@ -191,7 +191,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
       }
       case "ui/message": {
         if (!options.proposeMessage) {
-          fail(message.id, METHOD_NOT_FOUND, "ui/message is not supported by Paperclip");
+          fail(message.id, METHOD_NOT_FOUND, "ui/message is not supported by Lighthouse");
           return;
         }
         const text = readMcpAppMessageText(params);
@@ -251,7 +251,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
         return;
       }
       default:
-        fail(message.id, METHOD_NOT_FOUND, `${message.method} is not supported by Paperclip`);
+        fail(message.id, METHOD_NOT_FOUND, `${message.method} is not supported by Lighthouse`);
     }
   }
 

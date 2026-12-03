@@ -597,7 +597,7 @@ describe("supported adapters", () => {
       supportedAdapters: ["claude_local", "codex_local", "grok_local", "copilot_runtime", "opencode_local"] }));
     expect(parsed.environmentDrivers?.[0]?.supportedAdapters).toEqual(["claude_local", "codex_local", "grok_local", "copilot_runtime", "opencode_local"]);
   });
-  it("rejects an adapter with a Paperclip sign-in on a driver that cannot host it", () => {
+  it("rejects an adapter with a Lighthouse sign-in on a driver that cannot host it", () => {
     for (const driver of [{ ...taskDriver, supportsLoginPty: false }, { ...taskDriver, creationOperationVersion: undefined }]) {
       expect(pluginManifestV1Schema.safeParse(buildSandboxProviderManifest({ ...driver, supportedAdapters: ["grok_local"] })).success).toBe(false);
     }

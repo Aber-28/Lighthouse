@@ -51,7 +51,7 @@ function createCompany() {
   const now = new Date("2026-10-29T02:00:00.000Z");
   return {
     id: "company-1",
-    name: "Paperclip",
+    name: "Lighthouse",
     description: null,
     status: "active",
     issuePrefix: "PAP",

@@ -298,7 +298,7 @@ describe("analyzeFrontmatterBlock", () => {
       "  - Read",
       "  - Grep",
       "metadata:",
-      "  author: Paperclip",
+      "  author: Lighthouse",
       "  version: 2",
     ].join("\n");
     const result = analyzeFrontmatterBlock(raw);

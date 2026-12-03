@@ -61,7 +61,7 @@ describeEmbeddedPostgres("harness-proposed plan synchronization", () => {
     const issueId = randomUUID();
     const agentId = randomUUID();
     const runId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "PPS", requireBoardApprovalForNewAgents: false });
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "PPS", requireBoardApprovalForNewAgents: false });
     await db.insert(goals).values({ id: goalId, companyId, title: "Ship", level: "task", status: "active" });
     await db.insert(agents).values({
       id: agentId, companyId, name: "Claude", role: "engineer", status: "active",

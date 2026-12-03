@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { compactRunLogChunk } from "../services/heartbeat.js";
 
 describe("compactRunLogChunk", () => {
-  it("redacts Paperclip credential shapes before persisting run-log chunks", () => {
+  it("redacts Lighthouse credential shapes before persisting run-log chunks", () => {
     const chunk = [
       "Authorization: Bearer live-bearer-token-value",
       `export PAPERCLIP_API_KEY='paperclip-shell-secret'`,

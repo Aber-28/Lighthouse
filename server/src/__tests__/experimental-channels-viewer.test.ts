@@ -324,7 +324,7 @@ databaseSuite("Experimental Channels Viewer full-stack E2E (Express + SDK + SSE)
     expect(htmlRes.headers.get("x-content-type-options")).toBe("nosniff");
     const htmlBody = await htmlRes.text();
     expect(htmlBody).toContain('data-theme="dark"');
-    expect(htmlBody).toContain(">Paperclip<");
+    expect(htmlBody).toContain(">Lighthouse<");
     expect(htmlBody).not.toMatch(/\sstyle=/i);
 
     const cssRes = await fetch(`${viewerUrl}/styles.css`);

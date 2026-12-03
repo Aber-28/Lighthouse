@@ -68,7 +68,7 @@ export function paperclipPeerFromMcpUrl(value: string | null | undefined): Paper
     origin: url.origin,
     host: url.host,
     label,
-    name: label === "paperclip" ? `Paperclip ${url.host}` : `${label} Paperclip`,
+    name: label === "paperclip" ? `Lighthouse ${url.host}` : `${label} Lighthouse`,
     toolNamespace: label === "paperclip" ? "paperclip" : `${label}-paperclip`,
   };
 }
@@ -100,11 +100,11 @@ export function paperclipPeerInstructionTemplate(peer: PaperclipPeer): Connectio
     id: PAPERCLIP_PEER_INSTRUCTIONS_TEMPLATE_ID,
     version: 1,
     text: [
-      `These tools act on a different Paperclip instance at ${peer.origin}, not the Paperclip you work in.`,
-      "For your own tasks, comments and documents, keep using your own Paperclip tools.",
+      `These tools act on a different Lighthouse instance at ${peer.origin}, not the Lighthouse you work in.`,
+      "For your own tasks, comments and documents, keep using your own Lighthouse tools.",
       `Use these tools only when your task asks you to send, read or update work on ${peer.host}.`,
       `Whatever you send there is visible to that instance's organization, so include only what the task asks you to share.`,
-      `Task IDs and links from ${peer.host} do not exist in your own Paperclip: quote the full ${peer.origin} links these tools return.`,
+      `Task IDs and links from ${peer.host} do not exist in your own Lighthouse: quote the full ${peer.origin} links these tools return.`,
     ].join(" "),
   };
 }

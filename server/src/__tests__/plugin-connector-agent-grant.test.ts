@@ -277,7 +277,7 @@ const support = await getEmbeddedPostgresTestSupport();
     expect((await f.tools(f.tokenB)).map((tool) => tool.upstreamToolName).sort()).toEqual(["lookup", "update_record"]);
   });
 
-  it("lists installed plugin-transport tools in a Paperclip Runner session", async () => {
+  it("lists installed plugin-transport tools in a Lighthouse Runner session", async () => {
     const f = await setup();
     expect((await f.runnerTools(f.agentA)).definitions).toEqual([]);
     await connectAndFinish(f, { galleryKey: SHARED, connectionMethodKey: "none" }, { agentIds: [f.agentA.id] });
@@ -288,7 +288,7 @@ const support = await getEmbeddedPostgresTestSupport();
     expect((await f.runnerTools(f.agentB)).definitions).toEqual([]);
   });
 
-  it("keeps plugin-transport tools in a Paperclip Runner session after a stale health error", async () => {
+  it("keeps plugin-transport tools in a Lighthouse Runner session after a stale health error", async () => {
     const f = await setup();
     const { connectionId } = await connectAndFinish(f, { galleryKey: SHARED, connectionMethodKey: "none" }, { agentIds: [f.agentA.id] });
     // A health check that ran while the worker was down saved an error; the

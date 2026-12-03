@@ -406,8 +406,8 @@ const support = await getEmbeddedPostgresTestSupport();
     });
   });
 
-  describe("what an agent on the Paperclip Runner sees when a call fails", () => {
-    it("sees Paperclip's own refusal of an unknown argument, with a stable code, and nothing goes to Google", async () => {
+  describe("what an agent on the Lighthouse Runner sees when a call fails", () => {
+    it("sees Lighthouse's own refusal of an unknown argument, with a stable code, and nothing goes to Google", async () => {
       const f = await connectWorkspace();
       await expect(f.runnerCall("calendar__list_calendars", { bogus: 1 })).rejects.toMatchObject({
         status: 422, reasonCode: "tool_error",
@@ -559,7 +559,7 @@ const support = await getEmbeddedPostgresTestSupport();
         .rejects.toMatchObject({ reasonCode: "approval_required" });
     });
 
-    it("holds for review a Google definition that Paperclip never shipped", async () => {
+    it("holds for review a Google definition that Lighthouse never shipped", async () => {
       const f = await savedOnRest();
       const unknown = await db.update(toolCatalogEntries).set({ schemaHash: "a-definition-paperclip-never-shipped" })
         .where(and(eq(toolCatalogEntries.connectionId, f.connectionId), eq(toolCatalogEntries.toolName, "gmail__get_thread"))).returning();
@@ -692,9 +692,9 @@ const support = await getEmbeddedPostgresTestSupport();
     it.each([
       ["pre-#22630 null title", { savedTitle: null, upstreamTitle: null, stripped: false }],
       ["pre-#22630 Google raw title", { savedTitle: "Get Message", upstreamTitle: "Get Message", stripped: false }],
-      ["earlier Paperclip display title", { savedTitle: "Gmail: Get message", upstreamTitle: null, stripped: false }],
+      ["earlier Lighthouse display title", { savedTitle: "Gmail: Get message", upstreamTitle: null, stripped: false }],
       ["pre-#22630 Google raw title after 30-day catalog strip", { savedTitle: "Get Message", upstreamTitle: "Get Message", stripped: true }],
-    ])("keeps approved Gmail read tools active on refresh when only Paperclip's display title changed (%s)", async (_label, scenario) => {
+    ])("keeps approved Gmail read tools active on refresh when only Lighthouse's display title changed (%s)", async (_label, scenario) => {
       const toolOverrides: Record<string, FakeToolOverride> = scenario.upstreamTitle
         ? { gmail__get_message: { title: scenario.upstreamTitle } }
         : {};

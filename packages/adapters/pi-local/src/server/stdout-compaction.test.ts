@@ -300,7 +300,7 @@ describe("compact mode", () => {
 });
 
 describe("tool_execution_update liveness", () => {
-  it("compact emits schema-distinct Paperclip progress at 0/5000ms boundaries", () => {
+  it("compact emits schema-distinct Lighthouse progress at 0/5000ms boundaries", () => {
     let now = 0;
     const compact = createPiStdoutCompactor("compact", { now: () => now });
     const line = toolExecutionUpdate("tc-1", "a".repeat(50_000));
@@ -328,7 +328,7 @@ describe("tool_execution_update liveness", () => {
   });
 });
 
-describe("replay through Paperclip parsers", () => {
+describe("replay through Lighthouse parsers", () => {
   const raw = buildTranscript();
 
   it("compact preserves full parsePiJsonl output (finalMessage, usage, toolCalls, errors, messages)", () => {
@@ -348,7 +348,7 @@ describe("replay through Paperclip parsers", () => {
     expect(render(filterTranscript(raw, "compact"))).toEqual(render(raw));
   });
 
-  it("Paperclip progress events stay out of the UI transcript", () => {
+  it("Lighthouse progress events stay out of the UI transcript", () => {
     const event = {
       type: "paperclip_progress",
       sourceEventType: "tool_execution_update",

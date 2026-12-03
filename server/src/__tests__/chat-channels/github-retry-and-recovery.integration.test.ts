@@ -1155,7 +1155,7 @@ describeEmbeddedPostgres("chat channels: github retry and recovery", () => {
       expect(current).toMatchObject({ status: "queued" });
       await initializeRunIdentity(db, { companyId, runId: current!.id, issueId, responsibleUserId: "owner-user",
         parentRunId: f.runId, messageIds: [comment.id], cause: "issue_reopened_via_comment" });
-      const diagnostic = 'Failed to acquire lease for environment "Managed computer" (sandbox): sandbox_snapshot_qualification_required: The snapshot qualification is missing or stale. Test this environment again before running Paperclip Runner.';
+      const diagnostic = 'Failed to acquire lease for environment "Managed computer" (sandbox): sandbox_snapshot_qualification_required: The snapshot qualification is missing or stale. Test this environment again before running Lighthouse Runner.';
       await db.update(heartbeatRuns).set({ status: "failed", finishedAt: new Date(), runtimeMode: "legacy",
         errorCode: "setup_failed", error: diagnostic, sessionIdBefore: "prior-provider-session-hint",
         runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },

@@ -11,6 +11,7 @@ this fork; they stay at <https://github.com/paperclipai/paperclip> and <https://
 | [UNINSTALL.md](UNINSTALL.md) | The one-line uninstall: what it removes, what it keeps, how it stays safe |
 | [ACCESS.md](ACCESS.md) | Opening it from other computers: network, domain name, allowed host names, and from anywhere |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Problems we actually hit, with the cause and the fix |
+| [REBRAND.md](REBRAND.md) | What says Lighthouse now, what still says Paperclip and why, and how to repeat the rebrand after an upstream merge |
 | [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) | Every file changed from upstream, and how to pull in Paperclip updates |
 | [DECISIONS.md](DECISIONS.md) | Why things were done this way, and what is still open |
 

@@ -96,7 +96,7 @@ describe("googleWorkspaceCatalogToolTitle", () => {
     }
   });
 
-  it("uses the Paperclip tool title for services with REST tools, for both transports", () => {
+  it("uses the Lighthouse tool title for services with REST tools, for both transports", () => {
     expect(googleWorkspaceCatalogToolTitle("google-workspace", "gmail__get_message", null)).toBe("Gmail: Read a message");
     expect(googleWorkspaceCatalogToolTitle("google-workspace", "gmail__get_message", "Get Message")).toBe("Gmail: Read a message");
     expect(googleWorkspaceCatalogToolTitle("google-workspace", "calendar__list_events", null)).toBe("Calendar: List events");
@@ -110,7 +110,7 @@ describe("googleWorkspaceCatalogToolTitle", () => {
     expect(googleWorkspaceCatalogToolTitle(undefined, "create_issue", "Create issue")).toBe("Create issue");
   });
 
-  it("identifies Paperclip-authored titles only for the six REST-defined services", () => {
+  it("identifies Lighthouse-authored titles only for the six REST-defined services", () => {
     expect(googleWorkspacePaperclipToolTitle("gmail__get_message")).toBe("Gmail: Read a message");
     expect(googleWorkspacePaperclipToolTitle("gmail__search_threads")).toBe("Gmail: Search threads");
     expect(googleWorkspacePaperclipToolTitle("calendar__list_events")).toBe("Calendar: List events");
@@ -166,7 +166,7 @@ describe("callGoogleWorkspaceRest", () => {
 
   it("refuses a service the REST tools do not implement", async () => {
     await expect(callGoogleWorkspaceRest({ service: "chat", toolName: "send_message", arguments: {}, maxResultBytes: 1_000_000, credentialHeaders: {}, fetch: vi.fn() }))
-      .rejects.toThrow("no Paperclip REST tools");
+      .rejects.toThrow("no Lighthouse REST tools");
   });
 });
 

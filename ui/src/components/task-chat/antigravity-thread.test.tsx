@@ -88,7 +88,7 @@ describe("an Antigravity swarm run's task thread", () => {
     ]);
   });
 
-  it("hides the finish tool, including the attempt Paperclip refused", () => {
+  it("hides the finish tool, including the attempt Lighthouse refused", () => {
     expect(settled().join("\n")).not.toMatch(/finish|completion|· failed/i);
   });
 

@@ -241,7 +241,7 @@ const EXECUTION_PATH_HEARTBEAT_RUN_STATUSES = [
 ] as const;
 const CONTINUATION_REFUSED_NOTICE: StrandedRecoveryNoticeSeed = {
   title: "Retry needed",
-  body: "Paperclip could not continue this task on its own. The earlier Retry or message no longer matches the task, " +
+  body: "Lighthouse could not continue this task on its own. The earlier Retry or message no longer matches the task, " +
     "for example because the task or the message changed since. Nothing was lost. Press Retry to continue.",
   tone: "warning",
   nextAction: "Press Retry to continue the task.",
@@ -273,7 +273,7 @@ const RESOLVED_DEPENDENCY_WAKE_BACKSTOP_CANDIDATE_LIMIT = 500;
 // every heartbeat and would otherwise trigger a recovery issue after just two
 // productive heartbeats. Floor the override at 60s to keep the exemption from
 // being effectively disabled by misconfiguration.
-const RECOVERY_TASK_NOT_NESTED = "This task was created to recover another task, so Paperclip does not create another recovery task for it.";
+const RECOVERY_TASK_NOT_NESTED = "This task was created to recover another task, so Lighthouse does not create another recovery task for it.";
 
 export const STRANDED_RECENT_PROGRESS_EXEMPTION_MS = Math.max(
   60_000,
@@ -959,7 +959,7 @@ function isOperatorCancelledRun(
 function nonRetryableContinuationNotice() {
   return {
     body:
-      "The agent's run stopped for a reason that retrying alone would not fix, so Paperclip did not retry it. " +
+      "The agent's run stopped for a reason that retrying alone would not fix, so Lighthouse did not retry it. " +
       "Fix the reason shown in the details, then press Retry.",
     title: "Continuation failed",
     tone: "danger" as const,
@@ -2493,7 +2493,7 @@ export function recoveryService(
         [
           "## Assigned Orphan Blocker",
           "",
-          `Paperclip found this issue is blocking ${blockingLinks} but had no assignee, so no heartbeat could pick it up.`,
+          `Lighthouse found this issue is blocking ${blockingLinks} but had no assignee, so no heartbeat could pick it up.`,
           "",
           "- Assigned it back to the agent that created the blocker.",
           "- Next action: resolve this blocker or reassign it to the right owner.",
@@ -2868,7 +2868,7 @@ export function recoveryService(
                     : readWorkspaceValidationPayload(input.latestRun)
                           ?.reason ===
                         "git_worktree_base_materialization_failed"
-                      ? "Paperclip could not copy the project's repository into the task's workspace. Restore access to the repository in the project settings, then press Retry."
+                      ? "Lighthouse could not copy the project's repository into the task's workspace. Restore access to the repository in the project settings, then press Retry."
                       : "The task's workspace could not be used, so the agent did not start. Press Retry to start it again."
                   : recoveryCause === "configuration_incomplete"
                     ? readConfigurationIncompletePayload(input.latestRun)?.reason === "workspace_base_ref_unresolved"
@@ -3061,7 +3061,7 @@ export function recoveryService(
     const plain = (value: string) => value.replaceAll("_", " ");
 
     return [
-      "Paperclip stopped trying to recover this task automatically.",
+      "Lighthouse stopped trying to recover this task automatically.",
       "",
       `- Recovery task: ${issueUiLink({ identifier: input.issue.identifier, id: input.issue.id }, input.prefix)}`,
       `- Previous status: ${plain(input.previousStatus)}`,
@@ -3292,7 +3292,7 @@ export function recoveryService(
       `This task is waiting on ${waitingOn} to finish. ` +
         "It will continue automatically when that work is done — there's nothing you need to do. " +
         "(It was paused because the latest run reported it was waiting for review/approval; " +
-        "Paperclip turned that into a normal dependency wait instead of flagging it as stuck.)",
+        "Lighthouse turned that into a normal dependency wait instead of flagging it as stuck.)",
       {},
       {
         authorType: "system",
@@ -4000,7 +4000,7 @@ export function recoveryService(
     await issuesSvc.addComment(
       input.issue.id,
       [
-        "Paperclip exhausted the bounded original-owner disposition repair without a durable source-state change.",
+        "Lighthouse exhausted the bounded original-owner disposition repair without a durable source-state change.",
         "",
         `- Attempts: ${input.attemptCount}/${input.legacyEpisode?.maxAttempts ?? DISPOSITION_REPAIR_MAX_ATTEMPTS}`,
         `- Terminal reason: \`${input.terminalReason}\``,
@@ -5161,7 +5161,7 @@ export function recoveryService(
             previousStatus: issue.status as StrandedPreviousStatus,
             latestRun,
             comment:
-              `${agent && agent.companyId === issue.companyId ? agent.name : "The assigned agent"} can't run right now, so Paperclip stopped this task instead of retrying it. ` +
+              `${agent && agent.companyId === issue.companyId ? agent.name : "The assigned agent"} can't run right now, so Lighthouse stopped this task instead of retrying it. ` +
               "It is still assigned to them. To continue, resume or fix the agent, or assign the task to someone else.",
           });
           if (updated) {
@@ -5336,7 +5336,7 @@ export function recoveryService(
                 : undefined,
             // Name the actual gate: unpriced or unrecorded usage is not spend over the limit.
             comment:
-              `Paperclip cannot safely continue automatic recovery because the budget does not allow new work: ${budgetBlock.reason} ` +
+              `Lighthouse cannot safely continue automatic recovery because the budget does not allow new work: ${budgetBlock.reason} ` +
               "The source assignment is unchanged and the board must choose the next action.",
           });
           if (updated) {
@@ -5457,7 +5457,7 @@ export function recoveryService(
             latestRun,
             recoveryCause: "configuration_incomplete",
             comment:
-              "Paperclip classified the latest adapter failure as `configuration_incomplete`. " +
+              "Lighthouse classified the latest adapter failure as `configuration_incomplete`. " +
               "Moving the issue to `blocked` with the configuration fix recorded instead of creating a recovery takeover.",
           });
           if (updated) {
@@ -5585,7 +5585,7 @@ export function recoveryService(
               previousStatus: issue.status as StrandedPreviousStatus,
               latestRun: latestPostResolutionRun,
               comment:
-                `Paperclip stopped trying to continue this task after ${consecutive} attempts in a row were cancelled ` +
+                `Lighthouse stopped trying to continue this task after ${consecutive} attempts in a row were cancelled ` +
                 "while it waited for review. Press Retry to start it again.",
             });
             if (updated) {
@@ -5698,7 +5698,7 @@ export function recoveryService(
             latestRun: participantLatestRun,
             recoveryCause: "configuration_incomplete",
             comment:
-              "Paperclip classified the active review participant's latest adapter failure as " +
+              "Lighthouse classified the active review participant's latest adapter failure as " +
               "`configuration_incomplete`. Moving the issue to `blocked` with the configuration fix " +
               "recorded instead of repeatedly requeueing the reviewer.",
           });

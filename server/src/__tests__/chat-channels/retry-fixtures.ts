@@ -473,7 +473,7 @@ export function createRetryFixtures(h: ChatChannelHarness, gh: GitHubHarness) {
         agentId: fixture.assignedAgentId,
         seq,
         eventType,
-        message: "PRIVATE native event prose must stay in Paperclip",
+        message: "PRIVATE native event prose must stay in Lighthouse",
         payload: {
           toolName: "secret_internal_tool",
           arguments: { token: "PRIVATE-NATIVE-TOKEN" },

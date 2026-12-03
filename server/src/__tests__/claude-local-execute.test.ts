@@ -1284,7 +1284,7 @@ describe("claude execute", () => {
         context: {},
         runtimeMcp: {
           getServers: () => [{
-            name: "Paperclip projects",
+            name: "Lighthouse projects",
             url: "http://localhost:3100/api/mcp/project-tools",
             connectionId: "paperclip-project-tools",
             token: "run-jwt-token",
@@ -1370,7 +1370,7 @@ describe("claude execute", () => {
         },
         runtimeMcp: {
           getServers: () => change === "removed" ? [] : [{
-            name: "Paperclip projects",
+            name: "Lighthouse projects",
             url: "http://localhost:3100/api/mcp/project-tools",
             connectionId: "paperclip-project-tools",
             token: "next-run-jwt-token",
@@ -1414,7 +1414,7 @@ describe("claude execute", () => {
         expect(capture2.mcpConfigContents).not.toContain('"run-jwt-token"');
         if (change === "added") expect(capture2.mcpConfigContents).toContain("fresh-github-token");
       }
-      expect(capture2.prompt).toContain("## Paperclip Resume Delta");
+      expect(capture2.prompt).toContain("## Lighthouse Resume Delta");
       expect(capture2.prompt).not.toContain("Follow the paperclip heartbeat.");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
@@ -1740,7 +1740,7 @@ describe("claude execute", () => {
     const commandPath = path.join(root, "claude");
     await fs.mkdir(workspace, { recursive: true });
     const reason = "The prompt was rejected by a project policy hook.";
-    const echoed = `UserPromptSubmit operation blocked by hook:\n${reason}\n\nOriginal prompt: ## Paperclip Wake Payload`;
+    const echoed = `UserPromptSubmit operation blocked by hook:\n${reason}\n\nOriginal prompt: ## Lighthouse Wake Payload`;
     await writeTextFailingClaudeCommand(commandPath, {
       exitCode: 0,
       stdout: [
@@ -1785,7 +1785,7 @@ describe("claude execute", () => {
       expect(result.errorCode).toBe("claude_prompt_blocked_by_hook");
       expect(result.errorMessage).toContain(reason);
       expect(result.summary).toBe("");
-      expect(JSON.stringify(result.resultJson)).not.toContain("Paperclip Wake Payload");
+      expect(JSON.stringify(result.resultJson)).not.toContain("Lighthouse Wake Payload");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;

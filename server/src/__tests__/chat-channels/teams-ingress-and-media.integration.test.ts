@@ -559,7 +559,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
       state: "filtered",
       attempts: 0,
       principalId: null,
-      redactedError: "Destination is not enabled in Paperclip",
+      redactedError: "Destination is not enabled in Lighthouse",
       normalizedEvent: {
         filtering: { contentRetained: false },
         message: { providerMessageId: "teams-setup-group-disabled" },
@@ -960,7 +960,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
       { allowDirectMessages: false },
       "owner-user",
     );
-    await send("teams-direct-disabled", "This must remain outside Paperclip");
+    await send("teams-direct-disabled", "This must remain outside Lighthouse");
     expect(await service.listConversations(endpoint.id)).toEqual([]);
     expect(wakeup).not.toHaveBeenCalled();
     await expect(
@@ -976,7 +976,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
     ).resolves.toEqual([
       {
         state: "filtered",
-        redactedError: "Destination is not enabled in Paperclip",
+        redactedError: "Destination is not enabled in Lighthouse",
         normalizedEvent: expect.objectContaining({
           providerEventId: `${directThread.thread.id}:teams-direct-disabled`,
           kind: "direct_message",
@@ -1001,7 +1001,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
       .where(eq(chatDeliveries.endpointId, endpoint.id))
       .then((rows) => rows[0]);
     expect(JSON.stringify(disabledDelivery)).not.toContain(
-      "This must remain outside Paperclip",
+      "This must remain outside Lighthouse",
     );
     expect(JSON.stringify(disabledDelivery)).not.toContain(
       "6c4dd0ef-f027-4b75-93d9-04d97424220e",
@@ -1413,7 +1413,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
       expect(delivery).toMatchObject({
         state: "filtered",
         principalId: null,
-        redactedError: "Destination is not enabled in Paperclip",
+        redactedError: "Destination is not enabled in Lighthouse",
         normalizedEvent: {
           filtering: { contentRetained: false },
           message: { providerMessageId: rootMessageId },
@@ -2017,7 +2017,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
     const posts = runtime.endpoints.get(endpoint.id)?.posts ?? [];
     const channelAttachmentPost = posts.find((post) =>
       post.text.includes(
-        "File saved on the Paperclip task: channel-report.txt.",
+        "File saved on the Lighthouse task: channel-report.txt.",
       ),
     );
     expect(channelAttachmentPost?.text).toContain(
@@ -2029,7 +2029,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
     expect(channelAttachmentPost?.files).toBeUndefined();
     const personalAttachmentPost = posts.find((post) =>
       post.text.includes(
-        "File saved on the Paperclip task: personal-report.txt.",
+        "File saved on the Lighthouse task: personal-report.txt.",
       ),
     );
     expect(personalAttachmentPost?.text).toContain(
@@ -3601,7 +3601,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
       await vi.waitFor(() =>
         expect(channel.postEphemeral).toHaveBeenCalledWith(
           modalUser.userId,
-          "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
+          "This action is no longer available. Open the linked Lighthouse task or ask an operator to link this account.",
           { fallbackToDM: false },
         ),
       );
@@ -3711,7 +3711,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
         await vi.waitFor(() =>
           expect(channel.postEphemeral).toHaveBeenCalledWith(
             modalUser.userId,
-            "Paperclip could not open this form. Try the action again or open the linked Paperclip task.",
+            "Lighthouse could not open this form. Try the action again or open the linked Lighthouse task.",
             { fallbackToDM: false },
           ),
         );
@@ -3922,7 +3922,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
         action: "errors",
         errors: {
           [selectField.id]:
-            "This form is no longer authorized. Close it and open the linked Paperclip task.",
+            "This form is no longer authorized. Close it and open the linked Lighthouse task.",
         },
       };
       await expect(
@@ -4225,7 +4225,7 @@ describeEmbeddedPostgres("chat channels: teams ingress and media", () => {
           expect.objectContaining({
             kind: "delivery",
             status: "filtered",
-            detail: "External chat modal submission denied by Paperclip",
+            detail: "External chat modal submission denied by Lighthouse",
             replayable: false,
           }),
         ]),

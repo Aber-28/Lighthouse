@@ -62,7 +62,7 @@ describe("run platform diagnostics", () => {
 
     expect(
       detectRunPlatformDiagnostics(
-        "Paperclip: GitHub capability_missing; continuing without managed credentials.\n" +
+        "Lighthouse: GitHub capability_missing; continuing without managed credentials.\n" +
           "paperclip_git_storage_limit: Git's storage guard is unavailable or misconfigured.",
       ),
     ).toEqual(["git_storage_guard_unavailable", "github_capability_missing"]);
@@ -77,7 +77,7 @@ describe("run platform diagnostics", () => {
           payload: {
             kind: "commandExecution",
             aggregatedOutput:
-              "Paperclip: GitHub capability_rejected; token denied\n" +
+              "Lighthouse: GitHub capability_rejected; token denied\n" +
               "remote_workspace_archive_failed: reason=git_storage_guard_unavailable",
           },
         },
@@ -233,7 +233,7 @@ describe("run platform diagnostics", () => {
         runtimeMode: "legacy",
         driverKind: "claude",
         error: "remote_workspace_archive_failed: reason=git_storage_guard_unavailable",
-        stderrExcerpt: "Paperclip: GitHub capability_rejected; token denied",
+        stderrExcerpt: "Lighthouse: GitHub capability_rejected; token denied",
       })
       .returning();
 

@@ -269,7 +269,7 @@ describeEmbeddedPostgres("chat channels: discord setup and commands", () => {
             providerThreadCreated: false,
           },
         }),
-        redactedError: "Destination is not enabled in Paperclip",
+        redactedError: "Destination is not enabled in Lighthouse",
         state: "filtered",
       },
     ]);
@@ -1002,7 +1002,7 @@ describeEmbeddedPostgres("chat channels: discord setup and commands", () => {
           if (legacyCopy) {
             const prior = structuredClone(remoteCommands[0]!);
             (prior.options as Array<{ description: string }>)[2]!.description =
-              "Close the current Paperclip task";
+              "Close the current Lighthouse task";
             remoteCommands[0] = prior;
             const {
               id: _id,

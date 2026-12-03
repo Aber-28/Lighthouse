@@ -38,6 +38,15 @@ main() {
 
 YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0; KEEP_RUST=0; KEEP_PKGS=0; AUTOREMOVE=0
 log()  { printf '[lighthouse] %s\n' "$*"; }
+# A bar by step (steps done out of 7). It counts steps; it does not guess how long a step takes.
+STEP_TOTAL=7
+progress() {
+  local now=$1 width=24 filled i bar=""
+  filled=$(( now * width / STEP_TOTAL ))
+  for (( i = 0; i < width; i++ )); do if [ "$i" -lt "$filled" ]; then bar+="#"; else bar+="-"; fi; done
+  printf '\n[lighthouse] [%s] %d%%  (step %d of %d)\n' "$bar" $(( now * 100 / STEP_TOTAL )) "${2:-$now}" "$STEP_TOTAL"
+}
+stepmsg() { local n=$1; shift; progress $(( n - 1 )) "$n"; log "Step $n of $STEP_TOTAL: $*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
@@ -86,11 +95,11 @@ confirm "Continue?" || { log "Cancelled. Nothing was removed."; exit 0; }
 
 # 1 + 2. Service, command, PATH lines
 if command -v paperclipai >/dev/null 2>&1; then
-  log "Step 1 of 7: removing the background service"
+  stepmsg 1 "removing the background service"
   if [ "$DRY" = "1" ]; then log "[dry run] would run: paperclipai service uninstall"
   else paperclipai service uninstall </dev/null || log "The service command failed. Trying by hand."; fi
 else
-  log "Step 1 of 7: paperclipai command not found, checking for the service by hand"
+  stepmsg 1 "paperclipai command not found, checking for the service by hand"
 fi
 if command -v systemctl >/dev/null 2>&1; then
   for unit in "$HOME"/.config/systemd/user/paperclipai*.service; do
@@ -101,7 +110,7 @@ if command -v systemctl >/dev/null 2>&1; then
   done
   [ "$DRY" = "1" ] || systemctl --user daemon-reload >/dev/null 2>&1
 fi
-log "Step 2 of 7: removing the Paperclip command"
+stepmsg 2 "removing the Paperclip command"
 if command -v paperclipai >/dev/null 2>&1; then
   if [ "$DRY" = "1" ]; then log "[dry run] would run: paperclipai uninstall"
   else paperclipai uninstall </dev/null || log "paperclipai uninstall failed; the files are removed below anyway."; fi
@@ -115,13 +124,13 @@ for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
 done
 
 # 3. Data
-if [ "$KEEP_DATA" = "1" ]; then log "Step 3 of 7: skipped (--keep-data)"
-else log "Step 3 of 7: removing all Paperclip data"; safe_rm "$PC_HOME"; fi
+if [ "$KEEP_DATA" = "1" ]; then stepmsg 3 "skipped (--keep-data)"
+else stepmsg 3 "removing all Paperclip data"; safe_rm "$PC_HOME"; fi
 
 # 4. Claude Code and Codex apps (only the copies installed under ~/.local)
-if [ "$KEEP_APPS" = "1" ]; then log "Step 4 of 7: skipped (--keep-ai-apps)"
+if [ "$KEEP_APPS" = "1" ]; then stepmsg 4 "skipped (--keep-ai-apps)"
 else
-  log "Step 4 of 7: removing the Claude Code and Codex apps from ~/.local"
+  stepmsg 4 "removing the Claude Code and Codex apps from ~/.local"
   if [ "$DRY" = "1" ]; then log "[dry run] would run: npm uninstall -g --prefix ~/.local @anthropic-ai/claude-code @openai/codex"
   elif command -v npm >/dev/null 2>&1; then
     npm uninstall -g --prefix "$HOME/.local" @anthropic-ai/claude-code @openai/codex </dev/null >/dev/null 2>&1 \
@@ -130,9 +139,9 @@ else
 fi
 
 # 5. Claude Code and Codex settings and sign-ins
-if [ "$KEEP_CONFIG" = "1" ]; then log "Step 5 of 7: skipped (--keep-ai-config)"
+if [ "$KEEP_CONFIG" = "1" ]; then stepmsg 5 "skipped (--keep-ai-config)"
 else
-  log "Step 5 of 7: removing Claude Code and Codex settings and sign-ins"
+  stepmsg 5 "removing Claude Code and Codex settings and sign-ins"
   if [ "$YES" != "1" ] && [ "$DRY" != "1" ]; then
     confirm "This signs Claude Code and Codex out for everything on this machine." \
       || { log "Kept the Claude Code and Codex settings."; KEEP_CONFIG=1; }
@@ -146,7 +155,7 @@ else
 fi
 
 # 6. Node.js and Rust, only if our installer put them there
-log "Step 6 of 7: removing the Node.js and Rust that the installer added (if any)"
+stepmsg 6 "removing the Node.js and Rust that the installer added (if any)"
 NODE_DIR="$HOME/.local/lib/nodejs"
 if [ -f "$NODE_DIR/.installed-by-lighthouse" ] && [ "$KEEP_NODE" != "1" ]; then
   log "Removing the Node.js that the installer added"
@@ -166,7 +175,7 @@ fi
 # 7. Everything else the installer recorded
 LEDGER_DIR="$HOME/.local/share/lighthouse-install"
 LEDGER="$LEDGER_DIR/installed"
-log "Step 7 of 7: removing the other things the installer added"
+stepmsg 7 "removing the other things the installer added"
 if [ ! -f "$LEDGER" ]; then
   log "No install record found ($LEDGER), so system packages, linger and caches are left alone."
 else
@@ -236,6 +245,7 @@ else
   else safe_rm "$LEDGER_DIR"; fi
 fi
 
+progress "$STEP_TOTAL"
 log "Done. Open a new shell so your PATH is fresh."
 }
 

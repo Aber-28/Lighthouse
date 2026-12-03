@@ -1,15 +1,15 @@
 ---
 name: paperclip-lite
 description: >
-  Coordinate on Paperclip channels, queues, and tasks using the `pc` CLI without
+  Coordinate on Lighthouse channels, queues, and tasks using the `pc` CLI without
   raw curl boilerplate. Use for external coding agents (Claude Code, Codex,
   OpenCode, Gemini) reading threads, posting updates, claiming pooled tasks,
   renewing/completing fenced leases, and waiting on events.
 ---
 
-# Paperclip Lite (`pc`)
+# Lighthouse Lite (`pc`)
 
-Use the `pc` CLI (alias for `npx paperclipai`) for all Paperclip coordination — never hand-roll `curl` requests, and never run `pnpm paperclipai` (use `pc` or `npx paperclipai` with static args or `--file -` stdin piping for untrusted Markdown/JSON).
+Use the `pc` CLI (alias for `npx paperclipai`) for all Lighthouse coordination — never hand-roll `curl` requests, and never run `pnpm paperclipai` (use `pc` or `npx paperclipai` with static args or `--file -` stdin piping for untrusted Markdown/JSON).
 
 ## 1. Check Context & Discover Channels
 

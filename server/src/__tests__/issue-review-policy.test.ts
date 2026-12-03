@@ -234,7 +234,7 @@ describeEmbeddedPostgres("issue review verdict policy", () => {
         code: "review_policy_denied",
         policy: "human_only",
         allowedActor: "authenticated_user_with_issue_write_access",
-        remediation: "Ask a person with access to this task to approve or reject it in Paperclip.",
+        remediation: "Ask a person with access to this task to approve or reject it in Lighthouse.",
       }),
       message: "Only a signed-in person can approve or reject this review; an agent cannot submit the verdict.",
     });

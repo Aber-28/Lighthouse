@@ -35,7 +35,7 @@ async function guardedNativeRead(bindHost: string, configuredHost = bindHost) {
   }
 }
 
-describe("Paperclip HTTP server runner transport", () => {
+describe("Lighthouse HTTP server runner transport", () => {
   afterEach(() => {
     runnerPrpWebSocketInternals.resetForTests();
     vi.restoreAllMocks();

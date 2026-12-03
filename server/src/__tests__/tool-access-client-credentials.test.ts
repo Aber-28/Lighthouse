@@ -329,7 +329,7 @@ describeEmbeddedPostgres("machine sign-in connections", () => {
     return { svc, created, result };
   }
 
-  it("sets up a Paperclip key connection: finds the sign-in service, shows the public key, signs in and lists tools", async () => {
+  it("sets up a Lighthouse key connection: finds the sign-in service, shows the public key, signs in and lists tools", async () => {
     const company = await createCompany();
     const provider = useProvider();
     const svc = service();

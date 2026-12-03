@@ -27,7 +27,7 @@ suite("controller instance lease: a replaced container's records are provable", 
     temporary = await startEmbeddedPostgresTestDatabase("paperclip-controller-instance-lease-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "CIL", requireBoardApprovalForNewAgents: false });
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "CIL", requireBoardApprovalForNewAgents: false });
   }, 30_000);
 
   afterEach(async () => {

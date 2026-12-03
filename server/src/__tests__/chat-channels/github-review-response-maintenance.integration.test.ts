@@ -68,7 +68,7 @@ describeEmbeddedPostgres("chat channels: github review response maintenance", ()
       } else {
         await githubResponseCommentService(db, f.providerFetch).failRun({ companyId: f.companyId, endpointId: f.endpoint.id,
           issueId: f.conversation.issueId!, runId: next.id,
-          body: "This turn ended without publishing a final response. See the Paperclip task for details." });
+          body: "This turn ended without publishing a final response. See the Lighthouse task for details." });
       }
       for (let pass = 0; pass < 3; pass++) await githubResponseCommentService(db, f.providerFetch).processPending();
       expect([...f.responseComments.keys()]).toEqual([mainId]);
@@ -139,7 +139,7 @@ describeEmbeddedPostgres("chat channels: github review response maintenance", ()
         .where(eq(heartbeatRuns.id, f.run.id));
       const responses = githubResponseCommentService(db, f.providerFetch);
       const stopped = { companyId: f.companyId, endpointId: f.endpoint.id, issueId: f.conversation.issueId!, runId: f.run.id,
-        body: "This turn stopped before completing. See the Paperclip task for details." };
+        body: "This turn stopped before completing. See the Lighthouse task for details." };
       if (failedAgoMs === 0) {
         await expect(responses.failRun(stopped)).rejects.toMatchObject({ status: 409 });
         await responses.processPending();
@@ -247,7 +247,7 @@ describeEmbeddedPostgres("chat channels: github review response maintenance", ()
         .where(eq(heartbeatRuns.id, f.run.id));
       await githubResponseCommentService(db, f.providerFetch).failRun({ companyId: f.companyId, endpointId: f.endpoint.id,
         issueId: f.conversation.issueId!, runId: f.run.id,
-        body: "This turn ended without publishing a final response. See the Paperclip task for details." });
+        body: "This turn ended without publishing a final response. See the Lighthouse task for details." });
       expect(f.responseComments.get(firstId)?.body).toContain("See the [latest response](https://github.com/paperclipai/paperclip/pull/418)");
       expect(f.responseComments.get(firstId)?.body).not.toContain("ended without publishing");
     });

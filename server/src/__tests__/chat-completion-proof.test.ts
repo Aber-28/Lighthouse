@@ -133,7 +133,7 @@ describe("delegated chat completion provider accounting", () => {
     ["item.completed", { kind: "unknown_provider_work" }],
     ["item.completed", { kind: "agentMessage", item: { type: "fileChange" } }],
     ["unrecognized.provider.work", {}],
-  ] as const) it(`rejects native work without a Paperclip tool event: ${eventType}/${"kind" in payload ? payload.kind : "event"}`, () => {
+  ] as const) it(`rejects native work without a Lighthouse tool event: ${eventType}/${"kind" in payload ? payload.kind : "event"}`, () => {
     const input = completionRecording();
     input.completionEvidence.runEvidence[0]!.events.push({ companyId: "company", agentId: "agent",
       runId: input.notification.id, eventType, seq: 4,

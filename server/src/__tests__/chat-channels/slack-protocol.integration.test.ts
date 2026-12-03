@@ -581,7 +581,7 @@ describeEmbeddedPostgres("chat channels: slack protocol", () => {
         response_action: "errors",
         errors: {
           [select.block_id]:
-            "This form is no longer authorized. Close it and open the linked Paperclip task.",
+            "This form is no longer authorized. Close it and open the linked Lighthouse task.",
         },
       });
       expect(await submissionState()).toEqual(before);

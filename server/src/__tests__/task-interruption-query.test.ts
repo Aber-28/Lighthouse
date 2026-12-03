@@ -831,7 +831,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
       const companyId = randomUUID(), agentId = randomUUID(), parentRunId = randomUUID();
       await db.insert(companies).values({ id: companyId, name: "Waiting task", issuePrefix: `W${companyId.slice(0, 7)}` });
       await db.insert(agents).values({ id: agentId, companyId, name: "Waiting agent", adapterType: "process" });
-      const [issue] = await db.insert(issues).values({ companyId, title: "Paperclip onboarding",
+      const [issue] = await db.insert(issues).values({ companyId, title: "Lighthouse onboarding",
         status: "in_progress", assigneeAgentId: agentId }).returning();
       const now = Date.now();
       await db.insert(heartbeatRuns).values({ id: parentRunId, companyId, agentId, issueId: issue!.id, scopeKind: "issue",

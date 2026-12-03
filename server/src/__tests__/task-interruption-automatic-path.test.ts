@@ -45,7 +45,7 @@ describe.skipIf(!support.supported)("Retry is offered only when no automatic pat
       kind: "active_run_watchdog", status: "active", ownerType: "system", returnOwnerAgentId: task.agentId,
       cause: "native_restart_recovery_blocked", fingerprint: `native-restart:${runId}`,
       evidence: { runId, reason: "controller_process_space_unverified", executorStopEvidence: "unverified", providerAttempt: 1 },
-      nextAction: "The server running this task restarted. Paperclip continues the task in a fresh run from its saved work.",
+      nextAction: "The server running this task restarted. Lighthouse continues the task in a fresh run from its saved work.",
       maxAttempts: 3, createdAt: finishedAt, updatedAt: finishedAt }).returning();
     return { ...task, runId, hold: hold! };
   }
@@ -96,7 +96,7 @@ describe.skipIf(!support.supported)("Retry is offered only when no automatic pat
     const [primary] = await db.insert(issueRecoveryActions).values({ companyId: task.companyId, sourceIssueId: task.issue.id,
       kind: "active_run_watchdog", status: "resolved", outcome: "restored", ownerType: "system", returnOwnerAgentId: task.agentId,
       cause: "native_continuation_requires_reconciliation", fingerprint: `native-continuation:${task.runId}`,
-      nextAction: "Paperclip continues the task in a fresh run from its saved work.", resolutionNote: "continued_fresh_from_last_saved",
+      nextAction: "Lighthouse continues the task in a fresh run from its saved work.", resolutionNote: "continued_fresh_from_last_saved",
       resolvedAt: recordedAt, createdAt: recordedAt, updatedAt: recordedAt,
       evidence: { runId: task.runId, executionReconciliation: reconciliation, freshContinuationSettlement: settlement,
         freshContinuation, continuationDelivery: "pending" } }).returning();

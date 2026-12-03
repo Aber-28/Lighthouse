@@ -123,7 +123,7 @@ describe("combined Google Workspace consent", () => {
     for (const profile of Object.values(GOOGLE_WORKSPACE_SERVICES)) expect(getConnectableAppDefinition(profiles[profile].appSlug)).not.toBeNull();
   });
 
-  it("marks only profiles inside the submitted scopes as usable with Paperclip's Google client", () => {
+  it("marks only profiles inside the submitted scopes as usable with Lighthouse's Google client", () => {
     const outside = GOOGLE_WORKSPACE_CONNECTOR_PROFILE_IDS.filter((profile) => !googleWorkspaceProfileWithinSubmittedScopes(profile));
     expect(outside).toEqual(["gmail.archive", "chat.read", "chat.write", "people.read", "workspace-search.read"]);
   });

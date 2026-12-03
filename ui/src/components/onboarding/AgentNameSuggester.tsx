@@ -28,7 +28,7 @@ export function AgentNameSuggester({
     if (worlds.length === 0 && titles.length === 0) return null;
     // A different shuffle on each round, the same for the same round, so the list does not jump while typing.
     const shuffle = (n: number) => ((n * 7919 + round * 104729) % 1000) / 1000;
-    return suggestNames({ worlds, titles, role, shuffle });
+    return suggestNames({ worlds, titles, role }, shuffle);
   }, [worlds, otherOn, titlesText, role, round]);
 
   return (

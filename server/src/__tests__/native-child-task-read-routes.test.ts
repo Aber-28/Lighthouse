@@ -25,7 +25,7 @@ describePostgres("a parent run reading a finished child through the issue routes
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("paperclip-native-child-read-routes-");
     db = createDb(database.connectionString);
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "CHR", defaultResponsibleUserId: "board-user",
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "CHR", defaultResponsibleUserId: "board-user",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", adapterType: "codex_local", status: "active" });
     await db.insert(companies).values({ id: otherCompanyId, name: "Other", issuePrefix: "OTH", defaultResponsibleUserId: "board-user",

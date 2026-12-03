@@ -324,12 +324,12 @@ describe("uploadCompanyImportTransfer", () => {
         alreadyCompleted: true,
         totalParts: 2,
         missingParts: [],
-        company: { id: "company-2", name: "Paperclip", issuePrefix: "PAPA" },
+        company: { id: "company-2", name: "Lighthouse", issuePrefix: "PAPA" },
       }),
     });
 
     await expect(uploadCompanyImportTransfer(api, zipBytes)).rejects.toThrow(
-      /landed in the company "Paperclip" \(PAPA\)/,
+      /landed in the company "Lighthouse" \(PAPA\)/,
     );
     expect(putRaw).not.toHaveBeenCalled();
   });

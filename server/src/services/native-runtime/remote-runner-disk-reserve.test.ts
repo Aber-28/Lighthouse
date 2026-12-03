@@ -62,7 +62,7 @@ function launcherFor(sandbox: { execute: Execute; ensureArtifact?: () => Promise
 // An agent filled a managed sandbox's disk, runnerd exited, and every
 // relaunch failed to upload its launch files for the whole reconnect grace.
 describe("remote runner launch on a full sandbox disk", () => {
-  it("releases Paperclip's disk reserve and stages again", async () => {
+  it("releases Lighthouse's disk reserve and stages again", async () => {
     const sandbox = fullSandbox({ freedByRelease: true });
     const handle = launcherFor(sandbox)(spec);
     // Stop before dispatch: this test covers staging only.

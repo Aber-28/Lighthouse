@@ -58,7 +58,7 @@ suite("fresh-continuation fallback", () => {
     companyId = randomUUID(); agentId = randomUUID(); userId = randomUUID();
     await db.insert(authUsers).values({ id: userId, name: "Board", email: `${userId}@example.test`,
       emailVerified: true, createdAt: new Date(), updatedAt: new Date() });
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "FCF",
+    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "FCF",
       requireBoardApprovalForNewAgents: false, defaultResponsibleUserId: userId });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } }, permissions: {} });
