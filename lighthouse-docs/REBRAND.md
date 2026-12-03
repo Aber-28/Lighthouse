@@ -40,7 +40,16 @@ label that comes from the tool namespace (now mapped), and the external "Papercl
 
 ## Checked, and not checked
 
-- Web app: type-check clean; test suite run (see the commit message for the final numbers).
-- Not run here: the server tests (they need a database) and the Rust runner tests. Messages in the server were changed
-  together with the tests that check them, but a mismatch is possible. If a server test fails on a word, the fix is
-  to make the test and the message say the same thing.
+Checked on 2026-12-03/04, in a test workspace with Node 22 and no database:
+
+| Part | Result |
+| --- | --- |
+| Web app type-check | Clean (apart from packages that were not built in the workspace) |
+| Web app tests | 7,583 tests; every failure the rebrand caused was fixed (the last full run had 1, now fixed) |
+| `packages/shared` tests | 1,440 of 1,440 pass |
+| `cli` tests | 14 fail, exactly the same 14 as with the original code (they need Node 24 and a database) |
+| `packages/adapter-utils` tests | 6 fail, exactly the same 6 as with the original code (root user, sandbox and symlink tests) |
+
+**Not run:** the server tests (they need an embedded database) and the Rust runner tests. Server messages were changed
+together with the tests that check them, but a mismatch is possible. If a server test fails on a word, make the test and
+the message say the same thing. The first full install and run of this version on a real machine has not happened yet.
