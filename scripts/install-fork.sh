@@ -4,12 +4,16 @@
 #   curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-fork.sh | bash
 #
 # What it does, in plain steps:
-#   0. Checks everything it needs (tools, disk space, memory, internet) and installs what is missing.
+#   0. Checks everything it needs and installs what is missing: tools (curl, tar, git, python3, and a C
+#      toolchain with cmake and pkg-config for the Rust runner), disk space, memory, internet, systemd.
 #   1. Makes sure Node 24.11+ is installed (if not, puts Node 24 in ~/.local, no admin rights needed).
-#   2. Makes sure the Claude Code and Codex apps are installed (you sign in to them in the browser, no API keys).
-#   3. Installs THIS fork (not the public Paperclip) from GitHub.
-#   4. Runs first-time setup, reachable on your home network, and installs the background service
+#   2. Makes sure Rust is installed (if not, installs rustup for your user only, in ~/.cargo and ~/.rustup).
+#      The runner (paperclip-runnerd) is built with it; rustup fetches the exact version the repo pins.
+#   3. Makes sure the Claude Code and Codex apps are installed (you sign in to them in the browser, no API keys).
+#   4. Installs THIS fork (not the public Paperclip) from GitHub, building it on this machine.
+#   5. Runs first-time setup, reachable on your home network, and installs the background service
 #      so it starts again after a reboot.
+# Use --check to see what is missing without installing anything.
 # Then open the address it prints and use the "Claude" or "Codex" sign-in buttons on the first screen.
 #
 # Options (or the same words as PAPERCLIP_FORK_* environment variables):
@@ -19,7 +23,7 @@
 #   --no-ai-apps        do not install the Claude Code and Codex apps
 #   --no-service        do not install the background service
 #   --check             only check what is missing and say so; install nothing
-#   --min-free-gb N     free disk space needed in GB (default 6; use 0 to skip the check)
+#   --min-free-gb N     free disk space needed in GB (default 15; use 0 to skip the check)
 #   -h, --help          show this help
 set -euo pipefail
 
@@ -33,7 +37,7 @@ BIND="${PAPERCLIP_FORK_BIND:-lan}"
 AI_APPS=1
 SERVICE=1
 CHECK_ONLY=0
-MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-6}"
+MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-15}"
 NODE_MIRROR="${PAPERCLIP_FORK_NODE_MIRROR:-https://nodejs.org/dist/latest-v24.x}"
 NPM_REGISTRY="https://registry.npmjs.org"
 
@@ -45,7 +49,7 @@ umask 022
 
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
-usage() { sed -n '2,22p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || true; }
+usage() { sed -n '2,/^set -euo/p' "$0" 2>/dev/null | sed '$d' | sed 's/^# \{0,1\}//' || true; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -72,7 +76,7 @@ node_ok() {
   [ "$major" -gt 24 ] || { [ "$major" -eq 24 ] && [ "$minor" -ge 11 ]; }
 }
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 
 # ---------- Prerequisites: check everything, install what is missing ----------
@@ -92,24 +96,40 @@ for m in apt-get dnf yum zypper pacman; do command -v "$m" >/dev/null 2>&1 && { 
 SUDO=""
 if [ "$(id -u)" -ne 0 ]; then command -v sudo >/dev/null 2>&1 && SUDO="sudo"; fi
 
-pkg_name() {  # command name -> package name for this system
+pkg_names() {  # command name -> package name(s) for this system
   case "$1" in
     sha256sum) echo coreutils ;;
-    python3) [ "$PKG" = "pacman" ] && echo python || echo python3 ;;
+    python3) if [ "$PKG" = "pacman" ]; then echo python; else echo python3; fi ;;
+    cc|c++|make)  # the C toolchain (the Rust crates aws-lc-sys and ring need it)
+      case "$PKG" in
+        apt-get) echo build-essential ;;
+        dnf|yum|zypper) case "$1" in cc) echo gcc ;; c++) echo gcc-c++ ;; make) echo make ;; esac ;;
+        pacman) echo base-devel ;;
+      esac ;;
+    pkg-config)
+      case "$PKG" in
+        dnf|yum) echo pkgconf-pkg-config ;;
+        pacman) echo base-devel ;;
+        *) echo pkg-config ;;
+      esac ;;
     *) echo "$1" ;;
   esac
 }
 
 # 0a. Basic tools
 MISSING_CMDS=()
-for c in curl tar gzip sha256sum git python3 bash; do
+for c in curl tar gzip sha256sum git python3 bash cc c++ make cmake pkg-config; do
   command -v "$c" >/dev/null 2>&1 || MISSING_CMDS+=("$c")
 done
 [ -d /etc/ssl/certs ] || [ -f /etc/pki/tls/certs/ca-bundle.crt ] || MISSING_CMDS+=("ca-certificates")
 
 if [ "${#MISSING_CMDS[@]}" -gt 0 ]; then
   PKGS=()
-  for c in "${MISSING_CMDS[@]}"; do PKGS+=("$(pkg_name "$c")"); done
+  for c in "${MISSING_CMDS[@]}"; do
+    for n in $(pkg_names "$c"); do
+      case " ${PKGS[*]:-} " in *" $n "*) ;; *) PKGS+=("$n") ;; esac
+    done
+  done
   if [ "$CHECK_ONLY" = "1" ]; then
     problem "missing tools (the installer would install them): ${MISSING_CMDS[*]}"
   else
@@ -140,13 +160,31 @@ node_ok_pre() {
   [ "$major" -gt 24 ] || { [ "$major" -eq 24 ] && [ "$minor" -ge 11 ]; }
 }
 node_ok_pre || NEEDS_NODE_DL=1
+
+# Rust: fine if rustup is there (it fetches the version the repo pins), or a plain cargo that is new enough
+RUST_MIN="1.97.1"   # keep in step with packages/paperclip-runner/rust-toolchain.toml
+rust_ok() {
+  command -v cargo >/dev/null 2>&1 || return 1
+  command -v rustup >/dev/null 2>&1 && return 0
+  local v; v="$(cargo --version 2>/dev/null | awk '{print $2}')"
+  [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$RUST_MIN" "$v" | sort -V | head -n1)" = "$RUST_MIN" ]
+}
+NEEDS_RUST=0
+rust_ok || NEEDS_RUST=1
 if command -v curl >/dev/null 2>&1; then
   HOSTS="https://github.com https://codeload.github.com https://api.github.com $NPM_REGISTRY"
   [ "$NEEDS_NODE_DL" = "1" ] && HOSTS="$HOSTS $NODE_MIRROR"
+  [ "$NEEDS_RUST" = "1" ] && HOSTS="$HOSTS https://sh.rustup.rs https://static.rust-lang.org"
   for h in $HOSTS; do
     curl -fsS -m 15 -o /dev/null -I "$h" 2>/dev/null || curl -sS -m 15 -o /dev/null "$h" 2>/dev/null \
       || problem "cannot reach $h (internet, DNS, proxy or firewall)"
   done
+fi
+
+# What --check reports for things the installer would add itself
+if [ "$CHECK_ONLY" = "1" ]; then
+  if [ "$NEEDS_NODE_DL" = "1" ]; then problem "Node 24.11+ is missing (the installer would put Node 24 in ~/.local)"; fi
+  if [ "$NEEDS_RUST" = "1" ]; then problem "Rust is missing or older than $RUST_MIN (the installer would install rustup for your user)"; fi
 fi
 
 # 0c. Memory: the build needs a few GB (real memory plus swap)
@@ -189,7 +227,7 @@ case "$MIN_FREE_GB" in ''|*[!0-9]*) fail "--min-free-gb must be a whole number" 
 if [ "$MIN_FREE_GB" -gt 0 ]; then
   check_space() {  # $1 = folder, $2 = what it is for
     local free_kb free_gb
-    free_kb="$(df -Pk "$1" 2>/dev/null | awk 'NR==2 {print $4}')"
+    free_kb="$(df -Pk "$1" 2>/dev/null | awk 'NR==2 {print $4}' || true)"
     [ -n "$free_kb" ] || return 0
     free_gb=$((free_kb / 1024 / 1024))
     if [ "$free_gb" -lt "$MIN_FREE_GB" ]; then
@@ -240,10 +278,10 @@ install_node() {
 }
 
 if node_ok; then
-  log "Step 1 of 4: Node $(node --version) is already installed."
+  log "Step 1 of 5: Node $(node --version) is already installed."
 else
-  if command -v node >/dev/null 2>&1; then log "Step 1 of 4: Node $(node --version) is too old, Node 24.11 or newer is needed."
-  else log "Step 1 of 4: Node was not found."; fi
+  if command -v node >/dev/null 2>&1; then log "Step 1 of 5: Node $(node --version) is too old, Node 24.11 or newer is needed."
+  else log "Step 1 of 5: Node was not found."; fi
   install_node
 fi
 node_ok || fail "Node 24.11 or newer is still not available (found: $(node --version 2>/dev/null || echo none)). Check that ~/.local/bin comes first in PATH."
@@ -254,9 +292,30 @@ if ! command -v corepack >/dev/null 2>&1; then
   hash -r
 fi
 
-# 2. Claude Code and Codex apps (sign-in only, no API keys)
+# 2. Rust (for packages/paperclip-runner: paperclip-runnerd is built with cargo build --release)
+if rust_ok; then
+  log "Step 2 of 5: Rust is already installed ($(cargo --version 2>/dev/null))."
+else
+  log "Step 2 of 5: installing Rust with rustup (for your user only, in ~/.cargo and ~/.rustup)"
+  FRESH_RUST=0
+  if [ ! -e "$HOME/.cargo" ] && [ ! -e "$HOME/.rustup" ]; then FRESH_RUST=1; fi
+  RUSTUP_TMP="$(mktemp -d)"
+  # Download first, then run the file: with "curl | sh ... </dev/null" the input redirect would replace the pipe
+  # and sh would get an empty script.
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$RUSTUP_TMP/rustup-init.sh" \
+    || { rm -rf "$RUSTUP_TMP"; fail "Could not download the rustup installer from https://sh.rustup.rs."; }
+  sh "$RUSTUP_TMP/rustup-init.sh" -y --profile minimal --no-modify-path </dev/null \
+    || { rm -rf "$RUSTUP_TMP"; fail "The rustup install failed. Run it by hand to see why: https://rustup.rs"; }
+  rm -rf "$RUSTUP_TMP"
+  if [ "$FRESH_RUST" = "1" ]; then : > "$HOME/.cargo/.installed-by-lighthouse"; fi
+  export PATH="$HOME/.cargo/bin:$PATH"; hash -r
+  command -v cargo >/dev/null 2>&1 || fail "Rust was installed but cargo is not on PATH ($HOME/.cargo/bin)."
+  log "Installed $(cargo --version 2>/dev/null)"
+fi
+
+# 3. Claude Code and Codex apps (sign-in only, no API keys)
 if [ "$AI_APPS" = "1" ]; then
-  log "Step 2 of 4: checking the Claude Code and Codex apps"
+  log "Step 3 of 5: checking the Claude Code and Codex apps"
   mkdir -p "$HOME/.local/bin"
   if ! command -v claude >/dev/null 2>&1; then
     log "Installing Claude Code"
@@ -272,17 +331,17 @@ if [ "$AI_APPS" = "1" ]; then
     else log "Warning: $app is installed but did not run. Try: $app --version"; fi
   done
 else
-  log "Step 2 of 4: skipped (--no-ai-apps)"
+  log "Step 3 of 5: skipped (--no-ai-apps)"
 fi
 
-# 3. This fork, from GitHub
-log "Step 3 of 4: installing $REPO ($REF)"
+# 4. This fork, from GitHub
+log "Step 4 of 5: installing $REPO ($REF)"
 npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes </dev/null
 hash -r
 command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"
 
-# 4. First-time setup and the background service
-log "Step 4 of 4: first-time setup (reachable as: $BIND)"
+# 5. First-time setup and the background service
+log "Step 5 of 5: first-time setup (reachable as: $BIND)"
 ARGS=(onboard --yes --bind "$BIND")
 if [ "$SERVICE" = "1" ]; then ARGS+=(--install-service); else ARGS+=(--no-install-service); fi
 paperclipai "${ARGS[@]}" </dev/null

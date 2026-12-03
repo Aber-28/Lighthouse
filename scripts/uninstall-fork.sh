@@ -12,7 +12,7 @@
 #
 # WARNING: step 5 signs Claude Code and Codex out for EVERY tool on this machine
 # (Lighthouse, scripts, your own terminal), not only Paperclip.
-# Node.js is removed only if install-fork.sh put it in ~/.local itself; a Node you installed yourself is left alone.
+# Node.js and Rust are removed only if install-fork.sh installed them itself; ones you installed are left alone.
 #
 # Options:
 #   --yes               do not ask, just do it (needed when there is no keyboard)
@@ -21,6 +21,7 @@
 #   --keep-ai-apps      keep the Claude Code and Codex apps (step 4)
 #   --keep-ai-config    keep the Claude Code and Codex settings and sign-ins (step 5)
 #   --keep-node         keep the Node.js that install-fork.sh installed
+#   --keep-rust         keep the Rust (rustup) that install-fork.sh installed
 #   -h, --help          show this help
 set -uo pipefail
 
@@ -28,7 +29,7 @@ set -uo pipefail
 # arrives through `curl | bash`, a program that reads its input can no longer swallow the rest of the script.
 main() {
 
-YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0
+YES=0; DRY=0; KEEP_DATA=0; KEEP_APPS=0; KEEP_CONFIG=0; KEEP_NODE=0; KEEP_RUST=0
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 
@@ -40,7 +41,8 @@ while [ $# -gt 0 ]; do
     --keep-ai-apps) KEEP_APPS=1 ;;
     --keep-ai-config) KEEP_CONFIG=1 ;;
     --keep-node) KEEP_NODE=1 ;;
-    -h|--help) sed -n '2,24p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --keep-rust) KEEP_RUST=1 ;;
+    -h|--help) sed -n '2,/^set -uo/p' "$0" 2>/dev/null | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
   esac
   shift
@@ -142,6 +144,13 @@ if [ -f "$NODE_DIR/.installed-by-lighthouse" ] && [ "$KEEP_NODE" != "1" ]; then
     [ -L "$HOME/.local/bin/$b" ] && case "$(readlink "$HOME/.local/bin/$b")" in "$NODE_DIR"/*) safe_rm "$HOME/.local/bin/$b" ;; esac
   done
   safe_rm "$NODE_DIR"
+fi
+
+# Rust, only if our installer added it (it did not exist before)
+if [ -f "$HOME/.cargo/.installed-by-lighthouse" ] && [ "$KEEP_RUST" != "1" ]; then
+  log "Removing the Rust that the installer added"
+  safe_rm "$HOME/.cargo"
+  safe_rm "$HOME/.rustup"
 fi
 
 log "Done. Open a new shell so your PATH is fresh."
