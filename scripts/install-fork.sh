@@ -37,6 +37,12 @@ MIN_FREE_GB="${PAPERCLIP_FORK_MIN_FREE_GB:-6}"
 NODE_MIRROR="${PAPERCLIP_FORK_NODE_MIRROR:-https://nodejs.org/dist/latest-v24.x}"
 NPM_REGISTRY="https://registry.npmjs.org"
 
+# Force umask 022 so everything npm unpacks and builds is 755/644. Ubuntu's default umask (0002)
+# makes npm unpack the Copilot binary as 775, and the @paperclipai/server postinstall
+# (dist/materialize-copilot-binary.mjs) rejects any group- or other-writable executable with
+# "Copilot executable has unsafe permissions", which breaks step 3.
+umask 022
+
 log()  { printf '[lighthouse] %s\n' "$*"; }
 fail() { printf '[lighthouse] error: %s\n' "$*" >&2; exit 1; }
 usage() { sed -n '2,22p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || true; }
