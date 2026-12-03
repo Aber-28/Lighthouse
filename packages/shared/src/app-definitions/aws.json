@@ -38,7 +38,7 @@
       "ownershipModes": [
         "customer"
       ],
-      "whenToUse": "Use when this Paperclip instance has a public HTTPS address. AWS trusts this connection directly, so Paperclip stores no AWS keys.",
+      "whenToUse": "Use when this Lighthouse instance has a public HTTPS address. AWS trusts this connection directly, so Lighthouse stores no AWS keys.",
       "defaults": {
         "serverUrlTemplate": "https://aws-mcp.{endpointRegion}.api.aws/mcp",
         "mcpSessionRequired": true
@@ -49,7 +49,7 @@
           "label": "Role ARN",
           "type": "text",
           "required": false,
-          "helperMd": "Set on the AWS setup step after the role exists. The role must trust this company's Paperclip identity provider for this connection only.",
+          "helperMd": "Set on the AWS setup step after the role exists. The role must trust this company's Lighthouse identity provider for this connection only.",
           "validation": {
             "pattern": "^arn:aws[a-z-]*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$",
             "maxLength": 600
@@ -119,7 +119,7 @@
           "placeholder": "Read only"
         }
       ],
-      "guidanceMd": "Create an IAM role that trusts this company's Paperclip identity provider, limited to this connection. Attach `AWSMCPSignInOAuthAccessPolicy` and the permissions agents should have.",
+      "guidanceMd": "Create an IAM role that trusts this company's Lighthouse identity provider, limited to this connection. Attach `AWSMCPSignInOAuthAccessPolicy` and the permissions agents should have.",
       "riskTier": "S4",
       "consoleLinks": {
         "docs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
@@ -134,7 +134,7 @@
       "ownershipModes": [
         "customer"
       ],
-      "whenToUse": "Use when AWS cannot reach this Paperclip instance over public HTTPS, such as a local or private-network instance.",
+      "whenToUse": "Use when AWS cannot reach this Lighthouse instance over public HTTPS, such as a local or private-network instance.",
       "defaults": {
         "serverUrlTemplate": "https://aws-mcp.{endpointRegion}.api.aws/mcp",
         "mcpSessionRequired": true
@@ -151,7 +151,7 @@
             "pattern": "^A[A-Z0-9]{15,127}$",
             "maxLength": 128
           },
-          "helperMd": "Use a dedicated IAM user for this connection. It needs AWSMCPSignInOAuthAccessPolicy, sts:GetFederationToken, and the permissions agents should have; Paperclip cannot raise them."
+          "helperMd": "Use a dedicated IAM user for this connection. It needs AWSMCPSignInOAuthAccessPolicy, sts:GetFederationToken, and the permissions agents should have; Lighthouse cannot raise them."
         },
         {
           "key": "secretAccessKey",
@@ -159,7 +159,7 @@
           "type": "password",
           "required": true,
           "secret": true,
-          "helperMd": "Use a dedicated IAM user for this connection. It needs AWSMCPSignInOAuthAccessPolicy, sts:GetFederationToken, and the permissions agents should have; Paperclip cannot raise them.",
+          "helperMd": "Use a dedicated IAM user for this connection. It needs AWSMCPSignInOAuthAccessPolicy, sts:GetFederationToken, and the permissions agents should have; Lighthouse cannot raise them.",
           "placeholder": "Paste the secret access key"
         }
       ],
@@ -171,7 +171,7 @@
           "required": false,
           "advanced": true,
           "placeholder": "arn:aws:iam::123456789012:role/paperclip-agents",
-          "helperMd": "Paperclip switches into this role before each session when set.",
+          "helperMd": "Lighthouse switches into this role before each session when set.",
           "validation": {
             "pattern": "^arn:aws[a-z-]*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$",
             "maxLength": 600

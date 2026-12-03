@@ -22,7 +22,7 @@ import json, re, subprocess, sys
 APPLY = "--apply" in sys.argv
 TEXT_SCOPES = ["ui/src", "ui/index.html", "ui/public", "server/src", "skills", "cli/src", "packages/teams-catalog",
                "packages/skills-catalog", "packages/shared/src", "integrations", "packages/adapter-utils/src",
-               "packages/adapters", "packages/plugins/sdk/src"]
+               "packages/adapters", "packages/plugins/sdk/src", "packages/shared/src/app-definitions"]
 LABEL_SCOPES = ["ui/src", "server/src", "cli/src"]
 EXT = (".ts", ".tsx", ".js", ".mjs", ".md", ".mdx", ".html", ".webmanifest", ".txt", ".snap", ".hbs")
 CODE_EXT = (".ts", ".tsx", ".js", ".mjs")
@@ -41,7 +41,7 @@ def main():
     changed = {}
     # 1. prose and labels in the text scopes (exact "Paperclip" literals are handled in step 2)
     for f in tracked(TEXT_SCOPES):
-        if not f.endswith(EXT) or "/node_modules/" in f:
+        if not (f.endswith(EXT) or (f.endswith(".json") and f.startswith("packages/shared/src/app-definitions/"))) or "/node_modules/" in f:
             continue
         try:
             lines = open(f, encoding="utf-8").read().split("\n")

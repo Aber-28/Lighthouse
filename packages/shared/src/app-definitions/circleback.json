@@ -63,7 +63,7 @@
           "user:write"
         ]
       },
-      "guidanceMd": "Sign in to Circleback and approve access. The connection acts as the Circleback user who signs in and sees the meetings, action items, calendar events and connected email that user can see. Write tools start enabled and remain governed by Paperclip's action policies.",
+      "guidanceMd": "Sign in to Circleback and approve access. The connection acts as the Circleback user who signs in and sees the meetings, action items, calendar events and connected email that user can see. Write tools start enabled and remain governed by Lighthouse's action policies.",
       "warnings": [
         "A Circleback account. The connection reads the signed-in user's meetings, transcripts, calendar and connected email.",
         "Circleback share tools can share meetings and folders with other people or anyone with the link, and delete tools cannot be undone. Set share and delete actions to Ask first before agents run unattended."
