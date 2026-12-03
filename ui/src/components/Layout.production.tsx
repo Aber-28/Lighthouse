@@ -39,6 +39,7 @@ import { StandaloneBrowserControls } from "./StandaloneBrowserControls";
 import { RouteErrorBoundary } from "./RouteErrorBoundary";
 import { SidebarShell } from "./SidebarShell.production";
 import { SecondarySidebar } from "./SecondarySidebar.production";
+import { MaintenanceUpdate } from "./MaintenanceUpdate";
 import { SidebarAccountMenu } from "./SidebarAccountMenu.production";
 import { useDialogActions } from "../context/DialogContext";
 import { usePanel } from "../context/PanelContext";
@@ -545,6 +546,7 @@ export function Layout() {
               ) : null}
             </div>
             <div className={cn("app-content-row", isMobile ? "block" : "flex flex-1 min-h-0")}>
+              <MaintenanceUpdate />
               <main
                 id="main-content"
                 ref={mainContentRef}

@@ -7,7 +7,7 @@ this fork; they stay at <https://github.com/paperclipai/paperclip> and <https://
 | Page | What is in it |
 | --- | --- |
 | [INSTALL.md](INSTALL.md) | The one-line install: what it needs, what each step does, options, where files go |
-| [UPDATE.md](UPDATE.md) | The one-line update: what it does, by-hand commands, how it fails safely |
+| [UPDATE.md](UPDATE.md) | The one-line update, the in-app **Check for update** and maintenance mode, by-hand commands, how it fails safely |
 | [UNINSTALL.md](UNINSTALL.md) | The one-line uninstall: what it removes, what it keeps, how it stays safe |
 | [ACCESS.md](ACCESS.md) | Opening it from other computers: network, domain name, allowed host names, and from anywhere |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Problems we actually hit, with the cause and the fix |

@@ -48,3 +48,7 @@ one-line install. The old code is kept in the repository `lighthouse-old`.
 - How much memory does building from GitHub really need? Not measured.
 - Only installs made with the current script have an install record; older installs need manual clean-up of
   packages, linger and caches.
+- Check for update / maintenance mode is built on the existing task drain, not a second gate. Not yet tried on a real
+  machine: the systemd-run path and the restart-and-reconnect flow.
+- Running tasks are counted by this server process only. A task left over from an earlier process is not counted.
+

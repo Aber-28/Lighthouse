@@ -697,6 +697,7 @@ export const queryKeys = {
     generalSettings: ["instance", "general-settings"] as const,
     experimentalSettings: ["instance", "experimental-settings"] as const,
   },
+  maintenance: ["instance", "maintenance"] as const,
   health: ["health"] as const,
   stagingCommit: ["staging-commit"] as const,
   cloud: {

@@ -36,6 +36,7 @@ import { useAgentChatEnabled } from "../hooks/useAgentChatEnabled";
 import { SidebarShell } from "./SidebarShell";
 import { SecondarySidebar } from "./SecondarySidebar";
 import { ContextualSidebarFrame } from "./ContextualSidebarFrame";
+import { MaintenanceUpdate } from "./MaintenanceUpdate";
 import { SidebarAccountMenu } from "./SidebarAccountMenu";
 import { useDialogActions } from "../context/DialogContext";
 import { usePanel } from "../context/PanelContext";
@@ -619,6 +620,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
                   <BreadcrumbBar taskDetailLayout />
                 </>
               ) : null}
+              <MaintenanceUpdate />
               <main
               id="main-content"
               ref={mainContentRef}

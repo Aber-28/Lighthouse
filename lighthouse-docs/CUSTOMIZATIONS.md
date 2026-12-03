@@ -90,3 +90,15 @@ you can tick, **several at once**, plus **Other**. Click a name to fill the fiel
 - Built in, no network and no API key. To add a world or character, edit `ui/src/lib/agent-name-suggestions.ts`
   (its test checks that every world has CEO names).
 - Both screens use one component (`AgentNameSuggester`), so a change to the list or the buttons applies to both.
+
+## Check for update and maintenance mode
+
+- **Menu item:** account menu -> **Check for update** (admins only), in both menu files (`SidebarAccountMenu.tsx` and `.production.tsx`).
+- **UI:** `ui/src/components/MaintenanceUpdate.tsx` (dialogs and the maintenance notice, mounted once in both layouts),
+  `ui/src/lib/maintenance-view.ts` (which box to show), `ui/src/api/maintenance.ts`.
+- **Server:** `server/src/services/maintenance-mode-core.ts` (pure rules: state, change list, what to believe after a restart),
+  `maintenance-mode.ts` (state file, GitHub check, starting the update), `server/src/routes/maintenance.ts`.
+- **Maintenance mode = the existing task drain** (`services/task-admission.ts`), re-applied at boot from `~/.paperclip/maintenance.json`.
+- The update runs `paperclipai update --yes` through the installed command, in a separate systemd unit when `systemd-run` is
+  available (so the restart cannot kill it), and records its exit code so a failed update is reported instead of waiting forever.
+

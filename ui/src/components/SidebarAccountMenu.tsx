@@ -4,6 +4,7 @@ import {
   BookOpen,
   Flag,
   LogOut,
+  RefreshCw,
   Settings,
   type LucideIcon,
   UserPlus,
@@ -11,6 +12,8 @@ import {
 import { hidesCompanyPage, type DeploymentMode } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
 import { authApi } from "@/api/auth";
+import { CHECK_FOR_UPDATE_EVENT } from "@/api/maintenance";
+import { useCanCheckForUpdate } from "@/hooks/useCanCheckForUpdate";
 import { queryKeys } from "@/lib/queryKeys";
 import { useCloudInstance } from "@/hooks/useCloudInstance";
 import { useCloudSidebarLinks } from "@/hooks/useCloudSidebarLinks";
@@ -123,6 +126,7 @@ export function SidebarAccountMenu({
 }: SidebarAccountMenuProps) {
   const cloud = useCloudInstance();
   const isCloud = Boolean(cloud);
+  const canCheckForUpdate = useCanCheckForUpdate();
   // Invites live on the Members page (or in Cloud's People settings). Hide the
   // shortcut when the hosting operator hides either surface, and until the
   // health response resolves so a hidden surface never flashes.
@@ -244,6 +248,16 @@ export function SidebarAccountMenu({
                   href={inviteHref}
                   topLevel={isCloud}
                   onClick={closeNavigationChrome}
+                />
+              ) : null}
+              {canCheckForUpdate && !isCloud ? (
+                <MenuAction
+                  label="Check for update"
+                  icon={RefreshCw}
+                  onClick={() => {
+                    setOpen(false);
+                    window.dispatchEvent(new Event(CHECK_FOR_UPDATE_EVENT));
+                  }}
                 />
               ) : null}
               <MenuAction
