@@ -431,6 +431,12 @@ fi
 
 # 4. The official Paperclip release, from npm
 stepmsg 4 "installing the official Paperclip release from npm"
+# A failed GitHub build leaves ~/.paperclip/cli without an install record, and Paperclip then refuses to start
+# ("Managed install manifest ... is missing"). The official release does not use that folder, so clear the leftover.
+if [ -d "$HOME/.paperclip/cli" ] && [ ! -f "$HOME/.paperclip/cli/install.json" ]; then
+  log "Removing a leftover from an earlier failed build: $HOME/.paperclip/cli"
+  rm -rf "$HOME/.paperclip/cli"
+fi
 run "Installing Paperclip (a minute or two)" npm install -g --prefix "$HOME/.local" --registry "$NPM_REGISTRY" paperclipai@latest </dev/null \
   || fail "The install failed. The lines above say why. Send them to get help."
 hash -r
