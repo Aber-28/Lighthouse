@@ -101,19 +101,20 @@ See [ACCESS.md](ACCESS.md) for network access, the domain name and getting in fr
 | `~/.claude`, `~/.claude.json`, `~/.codex` | Claude Code and Codex settings and sign-ins |
 | `~/.local/share/lighthouse-install/installed` | The install record: what the installer added, for the uninstaller |
 
-## Original Paperclip (no fork)
+## Original Paperclip (official release, no fork)
 
-These three scripts do the same job but install the original `paperclipai/paperclip` repository instead of this fork.
+These three scripts install Paperclip's own published release from npm (`npm install -g paperclipai` into `~/.local`).
+Nothing is built from GitHub, so Rust is not needed and the GitHub-install build errors do not apply
+(the original repo does not build `server/ui-dist` on a GitHub install, which is why a first attempt from it failed).
 The messages say Paperclip, and they use the same install record, so either uninstaller removes what either installer added.
 
 ```sh
 # install
 curl -fsSL "https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-paperclip.sh?$(date +%s)" | bash
-# update
+# update: database backup, newest official release, service restart
 curl -fsSL "https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/update-paperclip.sh?$(date +%s)" | bash
 # remove everything the installer added
 curl -fsSL "https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-paperclip.sh?$(date +%s)" | bash
 ```
 
-Not tested against a real machine. The original repository does not include the GitHub-install build fixes that this
-fork carries (see TROUBLESHOOTING.md), so the build step may stop where earlier installs did.
+You get Paperclip's latest published release, not their newest `master`. Not yet tested on a real machine.

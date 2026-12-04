@@ -7,10 +7,9 @@
 #   0. Checks everything it needs and installs what is missing: tools (curl, tar, git, python3, and a C
 #      toolchain with cmake and pkg-config for the Rust runner), disk space, memory, internet, systemd.
 #   1. Makes sure Node 24.11+ is installed (if not, puts Node 24 in ~/.local, no admin rights needed).
-#   2. Makes sure Rust is installed (if not, installs rustup for your user only, in ~/.cargo and ~/.rustup).
-#      The runner (paperclip-runnerd) is built with it; rustup fetches the exact version the repo pins.
+#   2. (Rust is not needed: the official release is already built.)
 #   3. Makes sure the Claude Code and Codex apps are installed (you sign in to them in the browser, no API keys).
-#   4. Installs THIS fork (not the public Paperclip) from GitHub, building it on this machine.
+#   4. Installs the official Paperclip release from npm (npm install -g into ~/.local). Nothing is built here.
 #   5. Runs first-time setup, reachable on your home network, and installs the background service
 #      so it starts again after a reboot.
 # Use --check to see what is missing without installing anything.
@@ -240,8 +239,7 @@ rust_ok() {
   local v; v="$(cargo --version 2>/dev/null | awk '{print $2}')"
   [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$RUST_MIN" "$v" | sort -V | head -n1)" = "$RUST_MIN" ]
 }
-NEEDS_RUST=0
-rust_ok || NEEDS_RUST=1
+NEEDS_RUST=0   # the official release is prebuilt; Rust is only needed to build from a GitHub checkout
 if command -v curl >/dev/null 2>&1; then
   HOSTS="https://github.com https://codeload.github.com https://api.github.com $NPM_REGISTRY"
   [ "$NEEDS_NODE_DL" = "1" ] && HOSTS="$HOSTS $NODE_MIRROR"
@@ -375,26 +373,8 @@ if ! command -v corepack >/dev/null 2>&1; then
   hash -r
 fi
 
-# 2. Rust (for packages/paperclip-runner: paperclip-runnerd is built with cargo build --release)
-if rust_ok; then
-  stepmsg 2 "Rust is already installed ($(cargo --version 2>/dev/null))."
-else
-  stepmsg 2 "installing Rust with rustup (for your user only, in ~/.cargo and ~/.rustup)"
-  FRESH_RUST=0
-  if [ ! -e "$HOME/.cargo" ] && [ ! -e "$HOME/.rustup" ]; then FRESH_RUST=1; fi
-  RUSTUP_TMP="$(mktemp -d)"
-  # Download first, then run the file: with "curl | sh ... </dev/null" the input redirect would replace the pipe
-  # and sh would get an empty script.
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$RUSTUP_TMP/rustup-init.sh" \
-    || { rm -rf "$RUSTUP_TMP"; fail "Could not download the rustup installer from https://sh.rustup.rs."; }
-  run "Installing Rust" sh "$RUSTUP_TMP/rustup-init.sh" -y --profile minimal --no-modify-path \
-    || { rm -rf "$RUSTUP_TMP"; fail "The rustup install failed. Run it by hand to see why: https://rustup.rs"; }
-  rm -rf "$RUSTUP_TMP"
-  if [ "$FRESH_RUST" = "1" ]; then : > "$HOME/.cargo/.installed-by-lighthouse"; fi
-  export PATH="$HOME/.cargo/bin:$PATH"; hash -r
-  command -v cargo >/dev/null 2>&1 || fail "Rust was installed but cargo is not on PATH ($HOME/.cargo/bin)."
-  log "Installed $(cargo --version 2>/dev/null)"
-fi
+# 2. Rust: not needed for the official release (it ships already built).
+stepmsg 2 "Rust is not needed for the official release. Skipping."
 
 # 3. Claude Code and Codex apps (sign-in only, no API keys)
 if [ "$AI_APPS" = "1" ]; then
@@ -423,33 +403,22 @@ if [ "$UPDATE" = "1" ]; then
   if ! command -v paperclipai >/dev/null 2>&1; then
     fail "paperclipai is not installed here. Run the installer instead: curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-paperclip.sh | bash"
   fi
-  RC=0
-  paperclipai update --check </dev/null || RC=$?
-  case "$RC" in
-    0) log "Already up to date. Nothing to rebuild." ;;
-    10)
-      # A newer commit exists. This backs up the database first, builds, restarts the service,
-      # checks it, and goes back to the old version by itself if the new one does not start.
-      run "Updating Paperclip (database backup, build, restart; several minutes)" paperclipai update --yes || fail "The update failed and the old version was kept. Send the lines above. To see what is running: paperclipai service status"
-      ;;
-    *)
-      log "This install is not tracked by 'paperclipai update' (exit $RC); reinstalling from $REPO ($REF) instead."
-      run "Reinstalling Paperclip (several minutes)" npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes \
-        || fail "The reinstall failed. Send the lines above."
-      hash -r
-      if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
-      ;;
-  esac
+  # Official release: back up the database, install the newest published version, restart the service.
+  paperclipai db:backup </dev/null >/dev/null 2>&1 || log "Warning: the database backup did not run. Continuing."
+  run "Installing the newest official release" npm install -g --prefix "$HOME/.local" --registry "$NPM_REGISTRY" paperclipai@latest </dev/null \
+    || fail "The update failed and the old version was kept. Send the lines above."
+  hash -r
+  if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
   paperclipai service status </dev/null 2>&1 | sed -n '1,14p' || true
   progress "$STEP_TOTAL"
   log "Done. Your data, settings and allowed host names were kept."
   return 0
 fi
 
-# 4. This fork, from GitHub
-stepmsg 4 "installing $REPO ($REF)"
-run "Building Paperclip (this is the long step; it can take several minutes)" npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --repo "$REPO" --ref "$REF" --yes \
-  || fail "The build failed. The lines above say why. Send them to get help."
+# 4. The official Paperclip release, from npm
+stepmsg 4 "installing the official Paperclip release from npm"
+run "Installing Paperclip (a minute or two)" npm install -g --prefix "$HOME/.local" --registry "$NPM_REGISTRY" paperclipai@latest </dev/null \
+  || fail "The install failed. The lines above say why. Send them to get help."
 hash -r
 command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"
 

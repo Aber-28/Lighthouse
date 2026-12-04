@@ -116,6 +116,7 @@ if command -v paperclipai >/dev/null 2>&1; then
   else paperclipai uninstall </dev/null || log "paperclipai uninstall failed; the files are removed below anyway."; fi
 fi
 safe_rm "$HOME/.local/bin/paperclipai"
+safe_rm "$HOME/.local/lib/node_modules/paperclipai"
 safe_rm "$HOME/.local/bin/pc"
 for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
   [ -f "$rc" ] && grep -q ">>> paperclipai managed PATH >>>" "$rc" || continue
