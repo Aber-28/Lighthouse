@@ -100,3 +100,20 @@ See [ACCESS.md](ACCESS.md) for network access, the domain name and getting in fr
 | `~/.config/systemd/user/paperclipai*.service` | The background service |
 | `~/.claude`, `~/.claude.json`, `~/.codex` | Claude Code and Codex settings and sign-ins |
 | `~/.local/share/lighthouse-install/installed` | The install record: what the installer added, for the uninstaller |
+
+## Original Paperclip (no fork)
+
+These three scripts do the same job but install the original `paperclipai/paperclip` repository instead of this fork.
+The messages say Paperclip, and they use the same install record, so either uninstaller removes what either installer added.
+
+```sh
+# install
+curl -fsSL "https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-paperclip.sh?$(date +%s)" | bash
+# update
+curl -fsSL "https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/update-paperclip.sh?$(date +%s)" | bash
+# remove everything the installer added
+curl -fsSL "https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/uninstall-paperclip.sh?$(date +%s)" | bash
+```
+
+Not tested against a real machine. The original repository does not include the GitHub-install build fixes that this
+fork carries (see TROUBLESHOOTING.md), so the build step may stop where earlier installs did.
