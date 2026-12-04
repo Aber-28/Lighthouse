@@ -31,7 +31,7 @@ if (!embeddedSupport.supported) {
   console.warn(`Skipping semantic production conformance: ${embeddedSupport.reason ?? "unsupported host"}`);
 }
 
-describeEmbedded("Lighthouse semantic mock/production conformance", () => {
+describeEmbedded("Paperclip semantic mock/production conformance", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
   let mock: Awaited<ReturnType<typeof CapabilityMockSemanticConformanceAdapter.create>> | null = null;
 

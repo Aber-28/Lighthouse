@@ -1388,13 +1388,13 @@ describe("issue comment reopen routes", () => {
   });
 
   it("refuses an unavailable /swarm in plain language and posts nothing", async () => {
-    mockSwarm.refusal.mockResolvedValue("Swarm is not turned on for this Lighthouse.");
+    mockSwarm.refusal.mockResolvedValue("Swarm is not turned on for this Paperclip.");
     mockIssueService.getById.mockResolvedValue(makeIssue("todo"));
     const res = await request(await installActor(createApp()))
       .post("/api/issues/11111111-1111-4111-8111-111111111111/comments")
       .send({ body: "do it", nativeCommand: "swarm" });
     expect(res.status).toBe(422);
-    expect(res.body).toMatchObject({ error: "Swarm is not turned on for this Lighthouse.", code: "antigravity_swarm_unavailable" });
+    expect(res.body).toMatchObject({ error: "Swarm is not turned on for this Paperclip.", code: "antigravity_swarm_unavailable" });
     expect(mockIssueService.addComment).not.toHaveBeenCalled();
     expect(mockHeartbeatService.wakeup).not.toHaveBeenCalled();
   });
@@ -1428,7 +1428,7 @@ describe("issue comment reopen routes", () => {
 
   it("returns the original receipt for an accepted /swarm resent after the setting was turned off, starting nothing twice", async () => {
     // The first send committed but its response was lost; then the swarm setting was turned off.
-    mockSwarm.refusal.mockResolvedValue("Swarm is not turned on for this Lighthouse.");
+    mockSwarm.refusal.mockResolvedValue("Swarm is not turned on for this Paperclip.");
     const issue = makeIssue("todo");
     mockIssueService.getById.mockResolvedValue(issue);
     const selectFrom = mockDbSelectFrom.getMockImplementation()!;
@@ -1716,7 +1716,7 @@ describe("issue comment reopen routes", () => {
       authorType: "user",
       authorAgentId: null,
       authorUserId: "local-board",
-      body: "Lighthouse needs a disposition before this issue can continue.",
+      body: "Paperclip needs a disposition before this issue can continue.",
       presentation: {
         kind: "system_notice",
         tone: "warning",
@@ -1759,7 +1759,7 @@ describe("issue comment reopen routes", () => {
     const res = await request(app)
       .post("/api/issues/11111111-1111-4111-8111-111111111111/comments")
       .send({
-        body: "Lighthouse needs a disposition before this issue can continue.",
+        body: "Paperclip needs a disposition before this issue can continue.",
         presentation,
         metadata,
       });
@@ -1767,7 +1767,7 @@ describe("issue comment reopen routes", () => {
     expect(res.status).toBe(201);
     expect(mockIssueService.addComment).toHaveBeenCalledWith(
       "11111111-1111-4111-8111-111111111111",
-      "Lighthouse needs a disposition before this issue can continue.",
+      "Paperclip needs a disposition before this issue can continue.",
       {
         agentId: undefined,
         userId: "local-board",

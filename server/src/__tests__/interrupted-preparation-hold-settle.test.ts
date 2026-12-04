@@ -59,7 +59,7 @@ suite("held interrupted preparations on the shared ownership path", () => {
     temporary = await startEmbeddedPostgresTestDatabase("paperclip-interrupted-preparation-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID(); agentId = randomUUID(); environmentId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "IPH",
+    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "IPH",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

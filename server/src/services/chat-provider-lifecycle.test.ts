@@ -227,7 +227,7 @@ describe("chat provider lifecycle normalization", () => {
         isGroup: true,
       },
       channelData: {
-        team: { id: "team-1", name: "Lighthouse Test" },
+        team: { id: "team-1", name: "Paperclip Test" },
         channel: { id: "channel-1", name: "Bots" },
       },
     };

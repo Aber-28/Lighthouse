@@ -291,7 +291,7 @@ describeToolGatewayEmbeddedPostgres("tool gateway service: action approvals", ()
     if (outsideApp) {
       expect(instructions).toMatch(/do not retry/i);
       expect(instructions).toMatch(/not installed/i);
-      expect(instructions).toMatch(/install the Lighthouse GitHub App.*refresh access.*retry/i);
+      expect(instructions).toMatch(/install the Paperclip GitHub App.*refresh access.*retry/i);
       expect(instructions).not.toMatch(/select Refresh access|Add More Repos on GitHub/i);
     } else if (suspendedApp) {
       expect(instructions).toMatch(/do not retry/i);

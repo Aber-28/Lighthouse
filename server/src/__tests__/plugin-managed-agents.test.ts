@@ -138,7 +138,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
     const pluginManifest = options.manifest ?? manifest();
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: issuePrefix(companyId),
       requireBoardApprovalForNewAgents: options.requireApproval ?? false,
     });

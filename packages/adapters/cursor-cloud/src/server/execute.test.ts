@@ -202,7 +202,7 @@ describe("cursor_cloud execute", () => {
     expect(sdkAgent.send.mock.calls[0]?.[0]).toContain(description);
   });
 
-  it("creates a fresh Cursor agent and injects Lighthouse env without CURSOR_API_KEY", async () => {
+  it("creates a fresh Cursor agent and injects Paperclip env without CURSOR_API_KEY", async () => {
     const run = createMockRun({
       agentId: "agent-fresh",
       streamMessages: [
@@ -225,7 +225,7 @@ describe("cursor_cloud execute", () => {
     expect(getRunMock).not.toHaveBeenCalled();
     expect(createMock.mock.calls[0]?.[0]).toMatchObject({
       apiKey: "cursor-secret",
-      name: "Lighthouse Cursor Cloud Agent",
+      name: "Paperclip Cursor Cloud Agent",
       model: { id: "gpt-5.4" },
       cloud: {
         env: { type: "cloud" },
@@ -339,7 +339,7 @@ describe("cursor_cloud execute", () => {
     expect(onDispatch.mock.invocationCallOrder[0]).toBeLessThan(createMock.mock.invocationCallOrder[0]!);
   });
 
-  it("omits the Lighthouse API callback when no run JWT is issued (remote worker cannot call home)", async () => {
+  it("omits the Paperclip API callback when no run JWT is issued (remote worker cannot call home)", async () => {
     const run = createMockRun({ agentId: "agent-no-jwt" });
     const sdkAgent = createMockSdkAgent({ agentId: "agent-no-jwt", sendRun: run });
     createMock.mockResolvedValue(sdkAgent);
@@ -504,7 +504,7 @@ describe("cursor_cloud execute", () => {
     expect(sdkAgent.send).toHaveBeenCalledTimes(1);
   });
 
-  it("maps non-finished Cursor results to failing Lighthouse runs", async () => {
+  it("maps non-finished Cursor results to failing Paperclip runs", async () => {
     const cancelledRun = createMockRun({
       id: "run-cancelled",
       agentId: "agent-cancelled",

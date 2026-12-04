@@ -76,9 +76,9 @@ describe("defaultGenericMcpName", () => {
       .toBe("example.test/mcp");
   });
 
-  it("names another Lighthouse after the instance it reaches, distinctive part first", () => {
-    expect(defaultGenericMcpName("https://acme.paperclip.app/mcp/paperclip")).toBe("acme Lighthouse");
-    expect(defaultGenericMcpName("http://localhost:3101/mcp/paperclip")).toBe("localhost-3101 Lighthouse");
+  it("names another Paperclip after the instance it reaches, distinctive part first", () => {
+    expect(defaultGenericMcpName("https://acme.paperclip.app/mcp/paperclip")).toBe("acme Paperclip");
+    expect(defaultGenericMcpName("http://localhost:3101/mcp/paperclip")).toBe("localhost-3101 Paperclip");
   });
 });
 
@@ -110,7 +110,7 @@ describe("genericConnectGuidance", () => {
   it("explains callback URL rejection during automatic sign-in setup and focuses browser sign-in client fields", () => {
     const guidance = genericConnectGuidance(
       "oauth_dynamic_client_registration_failed",
-      "The authorization server rejected Lighthouse's callback URL.",
+      "The authorization server rejected Paperclip's callback URL.",
       { providerError: "invalid_redirect_uri", upstreamStatus: 400 },
     );
     expect(guidance.focus).toBe("oauth_client");
@@ -122,7 +122,7 @@ describe("genericConnectGuidance", () => {
   it("handles other DCR provider errors, transient HTTP statuses, and manual client codes clearly", () => {
     const metadataRejected = genericConnectGuidance(
       "oauth_dynamic_client_registration_failed",
-      "The authorization server rejected Lighthouse's registration metadata.",
+      "The authorization server rejected Paperclip's registration metadata.",
       { providerError: "invalid_client_metadata", upstreamStatus: 400 },
     );
     expect(metadataRejected.focus).toBe("oauth_client");
@@ -193,20 +193,20 @@ describe("genericConnectGuidance", () => {
     expect(genericConnectGuidance("oauth_access_token_missing", null).focus).toBe("none");
   });
 
-  it("points at the deployment when Lighthouse itself has no public HTTPS address", () => {
+  it("points at the deployment when Paperclip itself has no public HTTPS address", () => {
     expect(genericConnectGuidance("oauth_redirect_origin_unsupported", null).focus).toBe("deployment");
   });
 
   it("does not ask the operator to resolve an internal name conflict", () => {
     const guidance = genericConnectGuidance("tool_access_name_conflict", null);
-    expect(guidance).toMatchObject({ title: "Lighthouse couldn’t name this connection", focus: "none" });
+    expect(guidance).toMatchObject({ title: "Paperclip couldn’t name this connection", focus: "none" });
     expect(guidance.body).not.toContain("different name");
   });
 
   it("passes a rejected header's own message through", () => {
     const guidance = genericConnectGuidance(
       "mcp_header_rejected",
-      'Lighthouse manages the "Host" header and cannot send a custom value for it.',
+      'Paperclip manages the "Host" header and cannot send a custom value for it.',
     );
     expect(guidance.body).toContain('"Host"');
     expect(guidance.focus).toBe("credentials");
@@ -362,9 +362,9 @@ describe("customHeaderError", () => {
     ])).toBeNull();
   });
 
-  it("rejects headers Lighthouse refuses to send", () => {
+  it("rejects headers Paperclip refuses to send", () => {
     expect(customHeaderError([{ id: "a", name: "Host", value: "evil.example" }]))
-      .toContain('Lighthouse manages the "Host" header');
+      .toContain('Paperclip manages the "Host" header');
   });
 
   it("rejects a value that would split the request", () => {

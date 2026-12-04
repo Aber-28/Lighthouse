@@ -246,7 +246,7 @@ export function SidebarAccountMenu({
               {canCheckForUpdate && !isCloud ? (
                 <MenuAction
                   label="Check for update"
-                description="Look for a newer version of Lighthouse."
+                description="Look for a newer version of Paperclip."
                   icon={RefreshCw}
                   onClick={() => {
                     setOpen(false);
@@ -256,7 +256,7 @@ export function SidebarAccountMenu({
               ) : null}
               <MenuAction
                 label="Documentation"
-                description="Open Lighthouse docs in a new tab."
+                description="Open Paperclip docs in a new tab."
                 icon={BookOpen}
                 href={DOCS_URL}
                 external

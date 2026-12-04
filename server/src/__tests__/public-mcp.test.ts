@@ -78,7 +78,7 @@ describe.skipIf(!support.supported)("public MCP OAuth and tool boundary", () => 
     let standby = true;
     const app = express();
     const ui = express.Router();
-    ui.get(/.*/, (_req, res) => res.type("html").send("Lighthouse UI"));
+    ui.get(/.*/, (_req, res) => res.type("html").send("Paperclip UI"));
     app.use(cloudWarmStandbyMiddleware(() => standby, express.Router(), ui));
     app.use(publicMcpIngressRoutes(oauth, vi.fn()));
     const select = vi.spyOn(db, "select");
@@ -651,7 +651,7 @@ describe.skipIf(!support.supported)("public MCP OAuth and tool boundary", () => 
       const toAgent = { ...base, requestId: randomUUID(), title: "Write the report", assigneeAgentId: agent!.id };
       const agentResult: Record<string, unknown> = await execute(f.tokens.access_token, "paperclip_create_task", toAgent);
       expect(agentResult).toMatchObject({ task: { status: "todo", assigneeAgentId: agent!.id, assigneeUserId: null } });
-      expect(agentResult.scheduling).toContain("Submitted to normal Lighthouse scheduling");
+      expect(agentResult.scheduling).toContain("Submitted to normal Paperclip scheduling");
       expect(await execute(f.tokens.access_token, "paperclip_create_task", toAgent)).toEqual(agentResult);
       expect(heartbeatWakeup).toHaveBeenCalledTimes(1);
       expect(heartbeatWakeup.mock.calls[0]?.[0]).toBe(agent!.id);

@@ -440,7 +440,7 @@ describeEmbeddedPostgres("heartbeat dependency-aware native wakes", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: `N${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -567,7 +567,7 @@ describeEmbeddedPostgres("heartbeat dependency-aware native wakes", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: `R${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });

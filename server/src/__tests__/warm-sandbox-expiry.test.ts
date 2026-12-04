@@ -31,7 +31,7 @@ suite("warm sandbox expiry", () => {
     temporary = await startEmbeddedPostgresTestDatabase("paperclip-warm-sandbox-expiry-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID(); agentId = randomUUID(); environmentId = randomUUID(); issueId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "WSE",
+    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "WSE",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

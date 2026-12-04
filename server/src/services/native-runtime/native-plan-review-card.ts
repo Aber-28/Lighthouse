@@ -60,7 +60,7 @@ export function planReviewConfirmationInput(input: {
     sourceRunId: input.sourceRunId,
     title: `Review plan revision ${input.revisionNumber}`,
     summary: input.source === "provider_plan"
-      ? "Review the synchronized Lighthouse plan."
+      ? "Review the synchronized Paperclip plan."
       : "Review the plan before the agent starts the work.",
     continuationPolicy: "wake_assignee" as const,
     payload: {

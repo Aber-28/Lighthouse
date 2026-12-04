@@ -104,7 +104,7 @@ describe("customer-success runs.search", () => {
             payload: {
               kind: "commandExecution",
               aggregatedOutput:
-                "Lighthouse: GitHub capability_missing; continuing without managed credentials.\n" +
+                "Paperclip: GitHub capability_missing; continuing without managed credentials.\n" +
                 "paperclip_git_storage_limit: Git's storage guard is unavailable or misconfigured; Git did not complete.",
             },
           },

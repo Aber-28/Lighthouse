@@ -93,7 +93,7 @@ describeEmbeddedPostgres("Plan-mode review card on settle", () => {
     const goalId = randomUUID();
     const issueId = randomUUID();
     const agentId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: `PRC${++prefix}`, requireBoardApprovalForNewAgents: false });
+    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: `PRC${++prefix}`, requireBoardApprovalForNewAgents: false });
     await db.insert(goals).values({ id: goalId, companyId, title: "Ship", level: "task", status: "active" });
     await db.insert(agents).values({
       id: agentId, companyId, name: "Gemma", role: "engineer", status: "active",

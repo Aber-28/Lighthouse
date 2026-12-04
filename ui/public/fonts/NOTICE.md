@@ -1,6 +1,6 @@
 # Bundled UI Fonts
 
-Lighthouse bundles Inter for the board UI so screenshots and packaged installs use
+Paperclip bundles Inter for the board UI so screenshots and packaged installs use
 the same sans-serif text stack without relying on host font packages.
 
 ## Inter

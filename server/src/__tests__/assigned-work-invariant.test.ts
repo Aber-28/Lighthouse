@@ -258,7 +258,7 @@ describePostgres("assigned-work invariant sweep", () => {
 
   it("continues a task blocked by an environment setup failure before any provider work, including one blocked days ago", async () => {
     const f = await seedCompany();
-    const qualification = 'Failed to acquire lease for environment "Lighthouse Sandbox" (sandbox): sandbox_snapshot_qualification_required: '
+    const qualification = 'Failed to acquire lease for environment "Paperclip Sandbox" (sandbox): sandbox_snapshot_qualification_required: '
       + "The snapshot qualification is missing or stale.";
     async function escalated(input: { endedAgoMs: number; executionRecovery: Record<string, unknown> | null }) {
       const blockedAt = new Date(Date.now() - input.endedAgoMs + 1_000);
@@ -308,7 +308,7 @@ describePostgres("assigned-work invariant sweep", () => {
 
   it("continues a chat-channel task blocked by a legacy setup failure before provider work, with or without a hold", async () => {
     const f = await seedCompany();
-    const qualification = 'Failed to acquire lease for environment "Lighthouse Sandbox" (sandbox): sandbox_snapshot_qualification_required: '
+    const qualification = 'Failed to acquire lease for environment "Paperclip Sandbox" (sandbox): sandbox_snapshot_qualification_required: '
       + "The snapshot qualification is missing or stale.";
     // The shape two GitHub review tasks on staging were left in: the task's only
     // run, legacy, failed in setup about 43 hours earlier, before provider work.

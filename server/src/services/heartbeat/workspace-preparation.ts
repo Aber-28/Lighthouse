@@ -288,7 +288,7 @@ async function prepareHeartbeatWorkspaceLocked(db: Db, input: HeartbeatWorkspace
     const environmentId = selectedEnvironmentForConfig?.id ?? selectedEnvironmentId ?? null;
     throw new ConfigurationIncompleteFailure(
       `This task's saved workspace is kept in remote workspace storage, which the environment "${selectedEnvironmentForConfig?.name ?? "unknown"}" cannot use. `
-        + "Only a Lighthouse Runner agent in a sandbox environment, or a supported agent in an SSH environment, can continue it.",
+        + "Only a Paperclip Runner agent in a sandbox environment, or a supported agent in an SSH environment, can continue it.",
       {
         configurationIncomplete: {
           reason: REMOTE_WORKSPACE_ENVIRONMENT_INCOMPATIBLE,

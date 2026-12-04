@@ -751,7 +751,7 @@ describeEmbeddedPostgres("issue queued-comment dispatch routes", () => {
       effectiveResolverPolicy: "human_only", resolverPolicyProvenance: "explicit",
       title: "Connect Slack", summary: "The agent needs this connection to continue.",
       payload: { version: 1, serviceSlug: "slack", serviceName: "Slack", phase: "requested",
-        requestingAgentId: seeded.agentId, requestingAgentName: "Lighthouse Runner" },
+        requestingAgentId: seeded.agentId, requestingAgentName: "Paperclip Runner" },
       result: { version: 1, outcome: "declined", reason: null },
     });
     // Same receipt shape as wakeConnectionIntentAfterResolution.

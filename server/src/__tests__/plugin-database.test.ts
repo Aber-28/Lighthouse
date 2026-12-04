@@ -610,7 +610,7 @@ describeEmbeddedPostgres("plugin database namespaces", () => {
     const issueId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "TST",
       requireBoardApprovalForNewAgents: false,
     });

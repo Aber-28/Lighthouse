@@ -345,7 +345,7 @@ describeEmbeddedPostgres("chat channels: discord modals and publications", () =>
         expect.objectContaining({
           state: "filtered",
           attempts: 1,
-          redactedError: "External action denied by Lighthouse authorization",
+          redactedError: "External action denied by Paperclip authorization",
           normalizedEvent: {
             providerEventId: expect.stringMatching(
               /^action-denied:[a-f0-9]{64}$/,
@@ -373,7 +373,7 @@ describeEmbeddedPostgres("chat channels: discord modals and publications", () =>
       });
       expect(gatewayInteraction.reply).toHaveBeenLastCalledWith({
         content:
-          "This action is no longer available. Open the linked Lighthouse task or ask an operator to link this account.",
+          "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
         flags: 64,
       });
     } finally {
@@ -1519,7 +1519,7 @@ describeEmbeddedPostgres("chat channels: discord modals and publications", () =>
           expect(callback.reply.mock.calls[0]![0].content).toBe(
             submittedText === winnerText
               ? "Your response was received."
-              : "This response was not accepted. Open the linked Lighthouse task or reopen the question to try again.",
+              : "This response was not accepted. Open the linked Paperclip task or reopen the question to try again.",
           );
         }
         expect(answered).toMatchObject({
@@ -1994,7 +1994,7 @@ describeEmbeddedPostgres("chat channels: discord modals and publications", () =>
     expect(providerRuntime.posts).toHaveLength(1);
     const delivered = providerRuntime.posts[0]!;
     expect(delivered.text).toBe(
-      "Lighthouse attached the complete response because it exceeds Discord’s message limit.",
+      "Paperclip attached the complete response because it exceeds Discord’s message limit.",
     );
     expect(delivered.text).not.toContain("...");
     expect(delivered.files).toHaveLength(1);
@@ -2148,7 +2148,7 @@ describeEmbeddedPostgres("chat channels: discord modals and publications", () =>
       );
     expect(definiteFailureNotices).toHaveLength(1);
     const rejectedAttachmentNotice =
-      "Lighthouse could not send the response attachment. The complete response remains on its Lighthouse task for an operator to retry." +
+      "Paperclip could not send the response attachment. The complete response remains on its Paperclip task for an operator to retry." +
       ` Open task: https://paperclip.example/issues/${conversation.issueId}`;
     expect(definiteFailureNotices[0]).toMatchObject({
       commentId: null,

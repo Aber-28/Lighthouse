@@ -232,7 +232,7 @@ export async function bootstrapUpBoard(input: {
       name: input.companyName,
     });
     if (!created) {
-      throw new Error("Lighthouse returned no result while creating the default company.");
+      throw new Error("Paperclip returned no result while creating the default company.");
     }
     company = created;
   }
@@ -266,7 +266,7 @@ export function formatUpReadyBanner(input: {
   companyId: string;
 }): string[] {
   const lines = [
-    `Lighthouse ready at ${input.url} (Company: ${input.companyName} [${input.issuePrefix}], mode: ${input.deploymentMode})`,
+    `Paperclip ready at ${input.url} (Company: ${input.companyName} [${input.issuePrefix}], mode: ${input.deploymentMode})`,
     `Channel: #general | Data: ${input.dataDir}`,
     input.contextUpdated
       ? `Context: ${input.contextPath} (company=${input.companyId})`
@@ -374,9 +374,9 @@ export function registerUpCommand(
 ): void {
   program
     .command("up")
-    .description("Start a ready-to-use local Lighthouse board with zero prompts or LLM keys")
+    .description("Start a ready-to-use local Paperclip board with zero prompts or LLM keys")
     .option("--local", "Store board state in <git-root-or-cwd>/.paperclip/board")
-    .option("-d, --data-dir <path>", "Lighthouse data directory root")
+    .option("-d, --data-dir <path>", "Paperclip data directory root")
     .option("-p, --port <port>", "Server listen port (defaults to 3100 or next free port)")
     .addOption(
       new Option("--bind <mode>", "Reachability preset (loopback, tailnet, lan)")

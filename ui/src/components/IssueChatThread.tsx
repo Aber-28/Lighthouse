@@ -3644,14 +3644,14 @@ function SystemNoticeCommentContent({
       ? (agentMap?.get(runAgentId)?.name ?? null)
       : null;
     if (authorType === "system") {
-      const label = runAgentName ?? "Lighthouse";
+      const label = runAgentName ?? "Paperclip";
       if (runAgentId && runId)
         return { label, href: `/agents/${runAgentId}/runs/${runId}` };
       return { label };
     }
     if (runAgentId && runId) {
       return {
-        label: authorName ?? runAgentName ?? "Lighthouse",
+        label: authorName ?? runAgentName ?? "Paperclip",
         href: `/agents/${runAgentId}/runs/${runId}`,
       };
     }

@@ -65,12 +65,12 @@ export function addBoardClientOptions(
   opts: { includeCompany?: boolean; includeJson?: boolean } = {},
 ): Command {
   command
-    .option("--api-base <url>", "Base URL for the Lighthouse API")
+    .option("--api-base <url>", "Base URL for the Paperclip API")
     .option("--api-key <token>", "Bearer token for board or agent calls")
     .option("--company <id-or-prefix>", "Company ID or issue prefix (e.g. PAP)")
     .option("--as <profile>", "Act as a named profile or registered headless agent")
-    .option("-c, --config <path>", "Path to Lighthouse config file")
-    .option("-d, --data-dir <path>", "Lighthouse data directory root")
+    .option("-c, --config <path>", "Path to Paperclip config file")
+    .option("-d, --data-dir <path>", "Paperclip data directory root")
     .option("--context <path>", "Path to CLI context file")
     .option("-q, --quiet", "Print only minimal identifiers for scripting");
 

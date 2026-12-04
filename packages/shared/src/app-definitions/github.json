@@ -27,7 +27,7 @@
       "defaults": {
         "serverUrl": "https://api.githubcopilot.com/mcp/"
       },
-      "guidanceMd": "Lighthouse connects through the Paperclip for GitHub app. Sign in to GitHub, then install the app on the account or organization that owns your repositories and choose which repositories agents can use. An organization owner may need to approve the install. You can change repository access later in GitHub's installation settings.",
+      "guidanceMd": "Paperclip connects through the Paperclip for GitHub app. Sign in to GitHub, then install the app on the account or organization that owns your repositories and choose which repositories agents can use. An organization owner may need to approve the install. You can change repository access later in GitHub's installation settings.",
       "riskTier": "S3",
       "label": "Connect GitHub",
       "purpose": "tool",
@@ -68,7 +68,7 @@
           "required": true,
           "placeholder": "github_pat_...",
           "secret": true,
-          "helperMd": "Repository contents, issues, pull requests and other granted toolsets; selected repos and installation/PAT permissions apply. Create a key with read and write permissions for these actions; Lighthouse cannot increase an existing key’s permissions."
+          "helperMd": "Repository contents, issues, pull requests and other granted toolsets; selected repos and installation/PAT permissions apply. Create a key with read and write permissions for these actions; Paperclip cannot increase an existing key’s permissions."
         }
       ],
       "keyPlacement": {

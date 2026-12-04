@@ -908,7 +908,7 @@ describeEmbeddedPostgres("chat channels: github webhook recovery", () => {
         status: "received",
         summary: "GitHub webhook received after recovery request",
         detail:
-          "Lighthouse received this callback. Its normal access checks and processing still apply.",
+          "Paperclip received this callback. Its normal access checks and processing still apply.",
         replayable: false,
         resolutionActions: [],
       });
@@ -1626,7 +1626,7 @@ describeEmbeddedPostgres("chat channels: github webhook recovery", () => {
       eventKind: "message",
       conversationId: null,
       principalId: null,
-      redactedError: "Destination is not enabled in Lighthouse",
+      redactedError: "Destination is not enabled in Paperclip",
       normalizedEvent: {
         kind: "message",
         filtering: {
@@ -1651,7 +1651,7 @@ describeEmbeddedPostgres("chat channels: github webhook recovery", () => {
         id: rows[0]!.id,
         status: "filtered",
         summary: "message ignored",
-        detail: "Destination is not enabled in Lighthouse",
+        detail: "Destination is not enabled in Paperclip",
         replayable: false,
       }),
     );

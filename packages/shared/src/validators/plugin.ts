@@ -216,7 +216,7 @@ export const pluginEnvironmentDriverDeclarationSchema = z.object({
     if (signIns.length > 0 && ((driver.supportsLoginPty ?? driver.supportsSetupTokenLogin) !== true || driver.creationOperationVersion !== 1)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `Supported adapters with a Lighthouse sign-in (${signIns.join(", ")}) require supportsLoginPty and creationOperationVersion 1`,
+        message: `Supported adapters with a Paperclip sign-in (${signIns.join(", ")}) require supportsLoginPty and creationOperationVersion 1`,
         path: ["supportedAdapters"],
       });
     }

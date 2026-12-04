@@ -6,7 +6,7 @@ const context: InventedHostLinkContext = { companyPrefix: "COM", ownOrigin: "htt
 const rewrite = (text: string, overrides: Partial<InventedHostLinkContext> = {}) =>
   relativizeInventedHostLinks(text, { ...context, ...overrides });
 
-describe("invented-host Lighthouse links", () => {
+describe("invented-host Paperclip links", () => {
   it("rewrites the recorded cohort 16 reply link to a relative route", () => {
     // Recorded from chat-eval cohort 16 (agents.edit-instructions).
     const reply = "Done — I added the rule to [Morgan](https://paperclip.local/COM/agents/1fffd0bf-177a-4f4f-bb58-008160e407d5)'s persistent instructions in AGENTS.md.";
@@ -37,7 +37,7 @@ describe("invented-host Lighthouse links", () => {
 
   it.each([
     ["a genuine external link", "[docs](https://docs.github.com/COM/issues/1)"],
-    ["a production Lighthouse host", "[COM-2](https://paperclip.staging.paperclip.app/COM/issues/COM-2)"],
+    ["a production Paperclip host", "[COM-2](https://paperclip.staging.paperclip.app/COM/issues/COM-2)"],
     ["this instance's own origin", "[COM-2](https://board.example.com/COM/issues/COM-2)"],
     ["a local app the agent built", "Open http://localhost:5173/ and call http://localhost:3000/api/hello."],
     ["a localhost route under another prefix", "[x](http://localhost:3100/V1/projects)"],

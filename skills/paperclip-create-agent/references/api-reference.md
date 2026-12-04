@@ -1,4 +1,4 @@
-# Lighthouse Create Agent API Reference
+# Paperclip Create Agent API Reference
 
 ## Core Endpoints
 

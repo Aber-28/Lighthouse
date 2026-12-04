@@ -205,7 +205,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       defaultResponsibleUserId: "responsible-user",

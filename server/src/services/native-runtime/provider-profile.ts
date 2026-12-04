@@ -185,7 +185,7 @@ export function resolvePaperclipRunnerCursorCloudConfig(config: Record<string, u
   const unsupportedEnvironment = Object.keys(asRecord(config.env)).filter(key => key !== "CURSOR_API_KEY");
   if (unsupportedEnvironment.length) {
     throw new PaperclipRunnerProviderProfileError("paperclip_runner_cursor_cloud_config_invalid",
-      `Cursor Cloud with Lighthouse Runner only supports CURSOR_API_KEY in agent environment settings. Configure hosted secrets in your Cursor Cloud environment instead of ${unsupportedEnvironment.join(", ")}.`);
+      `Cursor Cloud with Paperclip Runner only supports CURSOR_API_KEY in agent environment settings. Configure hosted secrets in your Cursor Cloud environment instead of ${unsupportedEnvironment.join(", ")}.`);
   }
   for (const [current, legacy] of [["cloudEnvType", "runtimeEnvType"], ["cloudEnvName", "runtimeEnvName"], ["repoRef", "repoStartingRef"], ["prUrl", "repoPullRequestUrl"]]) {
     if (config[current] !== undefined && config[legacy] !== undefined && config[current] !== config[legacy]) {
@@ -249,7 +249,7 @@ export function validatePaperclipRunnerGrokConfig(config: Record<string, unknown
       || config.allowUnmeteredProvider !== true || (config.lifecycleMode && config.lifecycleMode !== "per_turn")
       || optionalString(config.model) || config.dotWorkspaceAccess === true || config.dotAttachmentAccess === true
       || optionalString(config.cwd) || optionalString(config.command)) {
-    throw new PaperclipRunnerProviderProfileError("paperclip_runner_grok_config_invalid", "Grok Bot requires a bound per-turn work session and an explicit acknowledgement of unreported provider spending. Lighthouse workspace, shell and third-party app tools are unavailable.");
+    throw new PaperclipRunnerProviderProfileError("paperclip_runner_grok_config_invalid", "Grok Bot requires a bound per-turn work session and an explicit acknowledgement of unreported provider spending. Paperclip workspace, shell and third-party app tools are unavailable.");
   }
   return bindingId;
 }
@@ -331,7 +331,7 @@ function assertPermissionMode(
     if (provider === "codex") {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_codex_permission_mode_unqualified",
-        "Lighthouse Runner currently supports Codex only with codexPermissionMode set to never. Update the agent configuration before starting a new native run.",
+        "Paperclip Runner currently supports Codex only with codexPermissionMode set to never. Update the agent configuration before starting a new native run.",
       );
     }
     throw new PaperclipRunnerProviderProfileError(
@@ -476,7 +476,7 @@ export function resolvePaperclipRunnerProviderProfile(
   if (!isPaperclipRunnerProvider(candidate)) {
     throw new PaperclipRunnerProviderProfileError(
       "paperclip_runner_provider_unsupported",
-      "Lighthouse Runner provider must be Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX.",
+      "Paperclip Runner provider must be Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX.",
     );
   }
 
@@ -501,7 +501,7 @@ export function resolvePaperclipRunnerProviderProfile(
   if (candidate === "acpx" && agentHarnessType("paperclip_runner", config) === "claude_local") {
     const unsupported = claudeRunnerUnsupportedSettings(config);
     if (unsupported.length) throw new PaperclipRunnerProviderProfileError("agent_runner_config_incompatible",
-      `Lighthouse Runner cannot honor these settings: ${unsupported.join(", ")}. Remove them before retrying.`);
+      `Paperclip Runner cannot honor these settings: ${unsupported.join(", ")}. Remove them before retrying.`);
   }
   assertPermissionMode(candidate, config);
   try {
@@ -537,7 +537,7 @@ export function resolvePaperclipRunnerProviderProfile(
     if (!model || !model.includes("/") || model.endsWith("/")) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_opencode_model_invalid",
-        "Lighthouse Runner OpenCode requires model in provider/model form.",
+        "Paperclip Runner OpenCode requires model in provider/model form.",
       );
     }
     return {
@@ -552,13 +552,13 @@ export function resolvePaperclipRunnerProviderProfile(
     if (!managedProfileId) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_claude_managed_profile_required",
-        "Lighthouse Runner Claude Managed requires a company managed-agent profile.",
+        "Paperclip Runner Claude Managed requires a company managed-agent profile.",
       );
     }
     if (config.managedAgentsRetentionAcknowledged !== true) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_claude_managed_retention_required",
-        "Lighthouse Runner Claude Managed requires acknowledgement of stateful beta retention.",
+        "Paperclip Runner Claude Managed requires acknowledgement of stateful beta retention.",
       );
     }
     if (model !== null && model !== CLAUDE_MANAGED_QUALIFIED_MODEL) {
@@ -575,7 +575,7 @@ export function resolvePaperclipRunnerProviderProfile(
       maxSessionListCostUsd: positiveNumberOrNull(
         config.maxSessionListCostUsd,
         "paperclip_runner_claude_managed_spend_cap_invalid",
-        "Lighthouse Runner Claude Managed requires a positive session spend ceiling when overridden.",
+        "Paperclip Runner Claude Managed requires a positive session spend ceiling when overridden.",
       ),
     };
   }
@@ -585,13 +585,13 @@ export function resolvePaperclipRunnerProviderProfile(
     if (!agentCoreProfileId) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_aws_agentcore_profile_required",
-        "Lighthouse Runner AWS AgentCore requires a company remote-agent profile.",
+        "Paperclip Runner AWS AgentCore requires a company remote-agent profile.",
       );
     }
     if (config.agentCoreRetentionAcknowledged !== true) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_aws_agentcore_retention_required",
-        "Lighthouse Runner AWS AgentCore requires acknowledgement of 90-day Memory retention.",
+        "Paperclip Runner AWS AgentCore requires acknowledgement of 90-day Memory retention.",
       );
     }
     if (model !== null && model !== AGENTCORE_QUALIFIED_MODEL) {
@@ -608,7 +608,7 @@ export function resolvePaperclipRunnerProviderProfile(
       maxEstimatedSessionCostUsd: positiveNumberOrNull(
         config.maxEstimatedSessionCostUsd,
         "paperclip_runner_aws_agentcore_spend_cap_invalid",
-        "Lighthouse Runner AWS AgentCore requires a positive estimated session spend ceiling when overridden.",
+        "Paperclip Runner AWS AgentCore requires a positive estimated session spend ceiling when overridden.",
       ),
     };
   }
@@ -662,7 +662,7 @@ export function resolvePaperclipRunnerProviderProfile(
   if (acpxAgent !== "claude" && acpxAgent !== "codex" && acpxAgent !== "grok" && acpxAgent !== "cursor" && acpxAgent !== "copilot" && acpxAgent !== "pi" && acpxAgent !== "kimi" && acpxAgent !== "antigravity") {
     throw new PaperclipRunnerProviderProfileError(
       "paperclip_runner_acpx_agent_unavailable",
-      "Lighthouse Runner ACPX requires a qualified agent profile.",
+      "Paperclip Runner ACPX requires a qualified agent profile.",
     );
   }
   const selectedModel = acpxAgent === "grok" && model === "grok-build"
@@ -674,7 +674,7 @@ export function resolvePaperclipRunnerProviderProfile(
   } catch (error) {
     throw new PaperclipRunnerProviderProfileError(
       "paperclip_runner_acpx_model_unqualified",
-      error instanceof Error ? error.message : "Lighthouse Runner ACPX requires an admitted model.",
+      error instanceof Error ? error.message : "Paperclip Runner ACPX requires an admitted model.",
     );
   }
   if (acpxAgent === "claude") {
@@ -685,7 +685,7 @@ export function resolvePaperclipRunnerProviderProfile(
     if (minimum && bundled && !claudeCliVersionAtLeast(bundled, minimum)) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_claude_cli_version_incompatible",
-        `${selectedModel} requires Claude Code ${minimum} or newer; this Lighthouse Runner bundles Claude Code ${bundled}. Choose another model or use the legacy Claude runner until the Runner is updated.`,
+        `${selectedModel} requires Claude Code ${minimum} or newer; this Paperclip Runner bundles Claude Code ${bundled}. Choose another model or use the legacy Claude runner until the Runner is updated.`,
       );
     }
   }
@@ -696,7 +696,7 @@ export function resolvePaperclipRunnerProviderProfile(
     if (minimum && bundled && !codexCliVersionAtLeast(bundled, minimum)) {
       throw new PaperclipRunnerProviderProfileError(
         "paperclip_runner_codex_cli_version_incompatible",
-        `${selectedModel} requires Codex ${minimum} or newer; this Lighthouse Runner bundles Codex ${bundled}. Choose another model or use the legacy Codex runner until the Runner is updated.`,
+        `${selectedModel} requires Codex ${minimum} or newer; this Paperclip Runner bundles Codex ${bundled}. Choose another model or use the legacy Codex runner until the Runner is updated.`,
       );
     }
   }
@@ -763,7 +763,7 @@ export function resolvePaperclipRunnerNativeProviderInput(input: {
   if (profile.backend !== input.backend) {
     throw new PaperclipRunnerProviderProfileError(
       "paperclip_runner_provider_changed",
-      "Lighthouse Runner provider changed after this run selected its native backend.",
+      "Paperclip Runner provider changed after this run selected its native backend.",
     );
   }
   if (profile.provider === "cursor_cloud") {
@@ -969,7 +969,7 @@ export function resolvePaperclipRunnerNativeProviderInput(input: {
   )) {
     throw new PaperclipRunnerProviderProfileError(
       "paperclip_runner_codex_effort_invalid",
-      "Lighthouse Runner Codex reasoning effort is not supported for this model.",
+      "Paperclip Runner Codex reasoning effort is not supported for this model.",
     );
   }
   return {

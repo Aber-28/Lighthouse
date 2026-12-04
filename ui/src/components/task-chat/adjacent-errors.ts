@@ -1,7 +1,7 @@
 import type { TaskChatItem, TaskChatMarkerItem, TaskChatMessageItem } from "./task-chat-model";
 
-const RECOVERY_STATEMENT = /^Lighthouse tried to (?:start|continue) this task again, but it still could not (?:start|continue)\b/i;
-const LEGACY_RECOVERY_STATEMENT = /^Lighthouse (?:automatically )?retried (?:dispatch|continuation|this issue's run)\b[^\r\n]*\bit still has no live execution path\b/i;
+const RECOVERY_STATEMENT = /^Paperclip tried to (?:start|continue) this task again, but it still could not (?:start|continue)\b/i;
+const LEGACY_RECOVERY_STATEMENT = /^Paperclip (?:automatically )?retried (?:dispatch|continuation|this issue's run)\b[^\r\n]*\bit still has no live execution path\b/i;
 const RECOVERY_TITLES = new Set(["task could not continue", "no live execution path"]);
 
 export function isNoLiveExecutionPathNotice(item: TaskChatMessageItem): boolean {

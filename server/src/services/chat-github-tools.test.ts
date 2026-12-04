@@ -37,7 +37,7 @@ describe("GitHub review tool contract", () => {
     });
     expect(submit.schema).not.toHaveProperty("properties.findings.items.properties.category.enum");
   });
-  it("tells new bots which review sections Lighthouse renders", () => {
+  it("tells new bots which review sections Paperclip renders", () => {
     const submit = GITHUB_BOT_TOOLS.find(tool => tool.name === "submit_review")!;
     const properties = submit.schema.properties!;
     expect(properties.summary).toMatchObject({
@@ -45,7 +45,7 @@ describe("GitHub review tool contract", () => {
       maxLength: 24000,
     });
     expect(properties.summary).toMatchObject({
-      description: expect.stringContaining("Lighthouse adds"),
+      description: expect.stringContaining("Paperclip adds"),
     });
     expect(properties.rationale).toMatchObject({
       description: expect.stringContaining("Do not repeat the summary"),

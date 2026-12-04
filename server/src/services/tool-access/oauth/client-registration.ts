@@ -574,7 +574,7 @@ function canRegisterOAuthClientDynamically(
       if (!input.endpoints.registrationUrl) {
         throw manualOAuthClientRequiredError(
           input.endpoints.provider,
-          "This server needs sign-in details you create yourself. Register Lighthouse with the provider, then add the client ID and secret it gives you.",
+          "This server needs sign-in details you create yourself. Register Paperclip with the provider, then add the client ID and secret it gives you.",
         );
       }
       const registered = await registerOAuthClient({

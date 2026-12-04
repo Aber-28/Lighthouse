@@ -24,11 +24,7 @@ upstream commit `0208bbfb`. Compared with it, exactly these files differ:
 `doc/plans/2026-11-02-sleep-blocker-inventory.md`, `doc/benchmarks/`, `docs/api/issues.md`. App images under
 `ui/public` are part of the app and stay. When merging upstream, expect conflicts on the removed files; keep them removed.
 
-**Rebrand (visible text only):** about 1,100 files changed. Every visible "Paperclip" in screens, messages, agent
-instructions, skills, the CLI and the docs now says "Lighthouse". `scripts/lighthouse-rebrand.py` does it and can be run again
-after an upstream merge. See [REBRAND.md](REBRAND.md).
-
-Otherwise nothing else was changed. Package names, the `paperclipai` command, the database and the in-app text are all
+Nothing else was changed. Package names, the `paperclipai` command, the database and the in-app text are all
 still Paperclip's. That is on purpose (see [DECISIONS.md](DECISIONS.md)).
 
 ## The plain-English rules

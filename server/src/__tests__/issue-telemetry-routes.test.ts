@@ -253,7 +253,7 @@ describe("issue telemetry routes", () => {
     await vi.waitFor(() => expect(people).toEqual([expected]));
   }, 10_000);
 
-  it("emits a Lighthouse runner agent's underlying harness as the adapter type", async () => {
+  it("emits a Paperclip runner agent's underlying harness as the adapter type", async () => {
     mockAgentService.getById.mockResolvedValue({
       id: "agent-1",
       companyId: "company-1",

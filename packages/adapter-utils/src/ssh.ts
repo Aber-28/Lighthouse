@@ -1060,7 +1060,7 @@ async function integrateImportedGitHead(input: {
         localDir: input.localDir,
         currentHead,
         importedHead: input.importedHead,
-        syncLabel: "Lighthouse SSH sync",
+        syncLabel: "Paperclip SSH sync",
       });
       try {
         await runLocalGit(input.localDir, ["update-ref", headRef, graftCommit, currentHead], {
@@ -1102,7 +1102,7 @@ async function integrateImportedGitHead(input: {
         "-p",
         input.importedHead,
         "-m",
-        `Lighthouse SSH sync merge ${input.importedHead.slice(0, 12)}`,
+        `Paperclip SSH sync merge ${input.importedHead.slice(0, 12)}`,
       ],
       {
         timeout: 60_000,

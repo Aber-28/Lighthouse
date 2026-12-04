@@ -104,7 +104,7 @@ describe("EnvironmentProviderUnavailableError", () => {
 
   it("names an acquisition timeout in plain words", () => {
     const error = new EnvironmentProviderUnavailableError({
-      environmentName: "Lighthouse Sandbox", driver: "sandbox", evidence: { acquisitionTimedOut: true }, cause: null,
+      environmentName: "Paperclip Sandbox", driver: "sandbox", evidence: { acquisitionTimedOut: true }, cause: null,
     });
     expect(error.providerFailure).toMatchObject({ category: "timeout", retryability: "transient", phase: "startup" });
     expect(error.providerFailure.message).toContain("did not finish starting");

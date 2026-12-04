@@ -1,5 +1,5 @@
 /**
- * Pure helpers for Lighthouse "maintenance mode" and the in-app update flow.
+ * Pure helpers for Paperclip "maintenance mode" and the in-app update flow.
  * No I/O here, so every rule can be unit tested without a server or a database.
  */
 
@@ -152,7 +152,7 @@ export function reconcileAfterBoot(
     return {
       ...state,
       phase: "failed",
-      error: "The update did not finish. Lighthouse is still on the previous version.",
+      error: "The update did not finish. Paperclip is still on the previous version.",
       updatedAt: stamp,
     };
   }

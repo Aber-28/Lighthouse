@@ -18,5 +18,5 @@ export function setupProbeFailure(error: unknown): AdapterEnvironmentCheck {
       level: "error", message: messages[category] };
   }
   return { code: "runner_hello_probe_failed", level: "error",
-    message: "Lighthouse could not verify your account. Please try again." };
+    message: "Paperclip could not verify your account. Please try again." };
 }

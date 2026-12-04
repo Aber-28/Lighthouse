@@ -100,7 +100,7 @@ describeEmbeddedPostgres("product telemetry emit sites", () => {
     agentId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: `P${companyId.replace(/-/g, "").slice(0, 5).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });

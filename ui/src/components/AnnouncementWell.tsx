@@ -69,7 +69,7 @@ export function AnnouncementWell({ health, placement = "floating" }: { health?: 
   if (!announcement || modalOpen || (toasts?.length ?? 0) > 0) return null;
   return (
     <aside
-      aria-label="Lighthouse announcements"
+      aria-label="Paperclip announcements"
       data-placement={placement}
       className={cn(
         "announcement-well",

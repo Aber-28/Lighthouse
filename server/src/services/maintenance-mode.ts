@@ -99,10 +99,10 @@ export function createMaintenanceMode(options: { drain: TaskDrainControl; homeDi
       if (code === null) return;
       if (code !== "0") {
         clearInterval(watchTimer!); watchTimer = null;
-        save({ ...state, phase: "failed", error: `The update stopped with an error (code ${code}). Lighthouse is still on the previous version.` });
+        save({ ...state, phase: "failed", error: `The update stopped with an error (code ${code}). Paperclip is still on the previous version.` });
       } else if (Date.now() - began > 20_000 || fs.statSync(exitPath).mtimeMs < Date.now() - 20_000) {
         clearInterval(watchTimer!); watchTimer = null;
-        save({ ...state, phase: "failed", error: "The update was installed but the service did not restart on its own. Restart Lighthouse to finish." });
+        save({ ...state, phase: "failed", error: "The update was installed but the service did not restart on its own. Restart Paperclip to finish." });
       }
     }, 3_000);
     watchTimer.unref?.();
@@ -123,11 +123,11 @@ export function createMaintenanceMode(options: { drain: TaskDrainControl; homeDi
   function launchUpdate() {
     const shim = path.join(process.env.HOME ?? path.dirname(homeDir), ".local", "bin", "paperclipai");
     if (!fs.existsSync(shim)) {
-      save({ ...state, phase: "failed", error: `The Lighthouse command was not found at ${shim}.` });
+      save({ ...state, phase: "failed", error: `The Paperclip command was not found at ${shim}.` });
       return;
     }
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
-    fs.writeFileSync(logPath, `Lighthouse update started ${new Date().toISOString()}\n`);
+    fs.writeFileSync(logPath, `Paperclip update started ${new Date().toISOString()}\n`);
     fs.rmSync(exitPath, { force: true });
     save({ ...state, phase: "updating", startedAt: new Date().toISOString(), error: null, logPath });
     // Run through bash so the exit code is recorded for the watchdog above.
@@ -192,7 +192,7 @@ export function createMaintenanceMode(options: { drain: TaskDrainControl; homeDi
       if (!manifest || manifest.source !== "git" || !isValidRepoSlug(manifest.repo) || !manifest.ref || !isFullSha(manifest.sha)) {
         return {
           supported: false, changelog: [],
-          reason: "This copy of Lighthouse was not installed with the one-line installer, so it cannot update itself. Re-run the installer to update.",
+          reason: "This copy of Paperclip was not installed with the one-line installer, so it cannot update itself. Re-run the installer to update.",
         };
       }
       const { repo, ref, sha } = manifest;

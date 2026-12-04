@@ -11,7 +11,7 @@ import {
   resolvePaperclipRunnerCursorMode,
 } from "./paperclip-runner-permissions.js";
 
-describe("Lighthouse Runner permission defaults", () => {
+describe("Paperclip Runner permission defaults", () => {
   it("exposes qualified Kimi Code and Google Antigravity with explicit runtime credentials", () => {
     expect(PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === "kimi"))
       .toMatchObject({ qualified: true, credentialEnvironment: ["KIMI_API_KEY"] });

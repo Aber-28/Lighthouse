@@ -208,7 +208,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
   ): typeof companies.$inferInsert {
     return {
       id: rowId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       defaultResponsibleUserId: "responsible-user",
@@ -1934,7 +1934,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
           "Preserve the original request's exact-output constraints literally.",
         );
         expect(String(gateway.getAgentPayloads()[0]?.message ?? "")).toContain(
-          "Do not narrate Lighthouse workflow, checkout, status, or completion bookkeeping.",
+          "Do not narrate Paperclip workflow, checkout, status, or completion bookkeeping.",
         );
         const continuationWake = await readGatewayWakePayload(
           gateway.getAgentPayloads()[0] ?? {},
@@ -2828,7 +2828,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       const firstPayload = gateway.getAgentPayloads()[0] ?? {};
       expect(firstPayload.paperclip).toBeUndefined();
       expect(String(firstPayload.message ?? "")).toContain(
-        "## Lighthouse Wake Payload",
+        "## Paperclip Wake Payload",
       );
       expect(String(firstPayload.message ?? "")).toContain(
         "Do not switch to another issue until you have handled this wake.",
@@ -3453,14 +3453,14 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
     await db.insert(companies).values([
       {
         id: companyId,
-        name: "Lighthouse",
+        name: "Paperclip",
         issuePrefix,
         requireBoardApprovalForNewAgents: false,
         defaultResponsibleUserId: "responsible-user",
       },
       {
         id: otherCompanyId,
-        name: "Other Lighthouse",
+        name: "Other Paperclip",
         issuePrefix: otherIssuePrefix,
         requireBoardApprovalForNewAgents: false,
       },
@@ -3700,7 +3700,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       // No defaultResponsibleUserId: the company default must not resolve this wake.

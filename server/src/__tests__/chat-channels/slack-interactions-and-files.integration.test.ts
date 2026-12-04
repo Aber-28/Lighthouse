@@ -1822,7 +1822,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
     );
     expect(channel.postEphemeral).toHaveBeenCalledWith(
       unlinkedAction.event.user.userId,
-      "This action is no longer available. Open the linked Lighthouse task or ask an operator to link this account.",
+      "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
       { fallbackToDM: false },
     );
     const deniedSlackActions = await db
@@ -1840,7 +1840,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
         principalId: expect.any(String),
         state: "filtered",
         attempts: 1,
-        redactedError: "External action denied by Lighthouse authorization",
+        redactedError: "External action denied by Paperclip authorization",
         normalizedEvent: {
           providerEventId: expect.stringMatching(
             /^action-denied:[a-f0-9]{64}$/,
@@ -1861,7 +1861,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
           kind: "delivery",
           status: "filtered",
           summary: "action ignored",
-          detail: "External action denied by Lighthouse authorization",
+          detail: "External action denied by Paperclip authorization",
           replayable: false,
         }),
       ]),
@@ -1876,7 +1876,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
     );
     await vi.waitFor(() =>
       expect(channel.post).toHaveBeenCalledWith(
-        "This Lighthouse action is no longer available.",
+        "This Paperclip action is no longer available.",
       ),
     );
     expect(channel.postEphemeral).toHaveBeenCalledTimes(2);
@@ -2353,7 +2353,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
       ([userId, text]) =>
         userId === externalUserId &&
         text ===
-          "This action is no longer available. Open the linked Lighthouse task or ask an operator to link this account.",
+          "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
     ).length;
     await callbacks.onAction(actionEvent());
     expect(
@@ -2361,7 +2361,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
         ([userId, text]) =>
           userId === externalUserId &&
           text ===
-            "This action is no longer available. Open the linked Lighthouse task or ask an operator to link this account.",
+            "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
       ),
     ).toHaveLength(staleNoticeCount);
     expect(
@@ -2730,7 +2730,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
     await service.shutdown();
   });
 
-  it("publishes complex question sets as non-executable Lighthouse fallbacks", async () => {
+  it("publishes complex question sets as non-executable Paperclip fallbacks", async () => {
     const fixture = await seedCompany();
     const { callbacks, endpoint, service } =
       await configuredSlackEndpoint(fixture);
@@ -2809,7 +2809,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
       ) ?? [],
     ).toEqual([]);
     expect(publication.payload.text).toContain(
-      "Open the task in Lighthouse to respond",
+      "Open the task in Paperclip to respond",
     );
     expect(callbacks.onModalSubmit).toBeTypeOf("function");
     expect(callbacks.onModalClose).toBeUndefined();
@@ -2895,7 +2895,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
     expect(publications).toEqual([
       expect.objectContaining({
         state: "published",
-        payload: { text: "**Owner User (via Lighthouse)**\n\nVisible board update" },
+        payload: { text: "**Owner User (via Paperclip)**\n\nVisible board update" },
       }),
       expect.objectContaining({
         id: first.id,
@@ -2910,7 +2910,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
         .where(eq(issueAttachments.id, attachment.id)),
     ).resolves.toEqual([{ issueCommentId: comments[0].id }]);
     expect(runtime.endpoints.get(endpoint.id)?.posts).toEqual([
-      { threadId: channel.thread.id, text: "**Owner User (via Lighthouse)**\n\nVisible board update" },
+      { threadId: channel.thread.id, text: "**Owner User (via Paperclip)**\n\nVisible board update" },
       {
         threadId: channel.thread.id,
         text: "",
@@ -3174,7 +3174,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
         ).toEqual([
           {
             threadId: "slack:C-BOARD-REJECTION:4410.1",
-            text: "**Owner User (via Lighthouse)**\n\nCorrected separately keyed send",
+            text: "**Owner User (via Paperclip)**\n\nCorrected separately keyed send",
           },
         ]);
       } finally {
@@ -3382,7 +3382,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
         ).toEqual([[], ...attachmentIds.map((id) => [id])]);
         expect(initialBatch[2]!.id).toBe(blocked.id);
         expect(initialRuntime.posts).toEqual([
-          { threadId: channel.thread.id, text: provider === "slack" ? `**Owner User (via Lighthouse)**\n\n${text}` : text },
+          { threadId: channel.thread.id, text: provider === "slack" ? `**Owner User (via Paperclip)**\n\n${text}` : text },
           {
             threadId: channel.thread.id,
             text: provider === "slack" ? "" : "Shared selected-1.txt.",
@@ -4383,7 +4383,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
       expect(providerRuntime.posts).toEqual([
         {
           threadId: damagedChannel.thread.id,
-          text: "**Owner User (via Lighthouse)**\n\nDamaged attachment send",
+          text: "**Owner User (via Paperclip)**\n\nDamaged attachment send",
         },
       ]);
 
@@ -4402,11 +4402,11 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
       expect(providerRuntime.posts).toEqual([
         {
           threadId: damagedChannel.thread.id,
-          text: "**Owner User (via Lighthouse)**\n\nDamaged attachment send",
+          text: "**Owner User (via Paperclip)**\n\nDamaged attachment send",
         },
         {
           threadId: healthyChannel.thread.id,
-          text: "**Owner User (via Lighthouse)**\n\nHealthy attachment send",
+          text: "**Owner User (via Paperclip)**\n\nHealthy attachment send",
         },
         {
           threadId: healthyChannel.thread.id,
@@ -4520,7 +4520,7 @@ describeEmbeddedPostgres("chat channels: slack interactions and files", () => {
       expect(providerRuntime.posts).toEqual([
         {
           threadId: channel.thread.id,
-          text: "**Owner User (via Lighthouse)**\n\nMissing storage attachment send",
+          text: "**Owner User (via Paperclip)**\n\nMissing storage attachment send",
         },
       ]);
 

@@ -113,7 +113,7 @@ const support = await getEmbeddedPostgresTestSupport();
         if (rpc.method === "tools/call") {
           return Response.json({ jsonrpc: "2.0", id: rpc.id, result: {
             content: [{ type: "text", text: `${rpc.params.name} done` }],
-            structuredContent: { tool: rpc.params.name, meetings: [{ id: "m1", name: "Lighthouse <> Heavybit" }] },
+            structuredContent: { tool: rpc.params.name, meetings: [{ id: "m1", name: "Paperclip <> Heavybit" }] },
             _meta: { "circleback/cards": [{ id: "m1" }] },
           } });
         }
@@ -204,7 +204,7 @@ const support = await getEmbeddedPostgresTestSupport();
       toolInput: { meetingIds: ["m1"] },
       toolResult: {
         content: [{ type: "text", text: "DisplayMeetings done" }],
-        structuredContent: { tool: "DisplayMeetings", meetings: [{ id: "m1", name: "Lighthouse <> Heavybit" }] },
+        structuredContent: { tool: "DisplayMeetings", meetings: [{ id: "m1", name: "Paperclip <> Heavybit" }] },
         _meta: { "circleback/cards": [{ id: "m1" }] },
       },
     });

@@ -304,7 +304,7 @@ describe("effective run config fingerprints", () => {
 });
 
 
-describe("configured Lighthouse environment freshness", () => {
+describe("configured Paperclip environment freshness", () => {
   const fingerprint = (env: Record<string, unknown>, secretManifest?: EffectiveRunConfigSecretManifestEntry[]) =>
     createEffectiveRunConfigFingerprints({ session: { env }, secretManifest }).sessionFingerprint;
 

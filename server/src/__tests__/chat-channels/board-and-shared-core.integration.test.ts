@@ -1066,7 +1066,7 @@ describeEmbeddedPostgres("chat channels: board and shared core", () => {
           for (let drain = 0; drain < 20; drain++)
             await service.processPendingPublications();
           expect(publication?.commentId).toBeTruthy();
-          const expectedText = provider === "slack" && source === "new" ? `**Owner User (via Lighthouse)**\n\n${body}` : body;
+          const expectedText = provider === "slack" && source === "new" ? `**Owner User (via Paperclip)**\n\n${body}` : body;
           const rows = await orderedBatch(publication!.commentId!);
           expect(rows.every((row) => row.state === "published")).toBe(true);
           expect(rows.map((row) => row.payload.text).join("") === expectedText).toBe(
@@ -1116,7 +1116,7 @@ describeEmbeddedPostgres("chat channels: board and shared core", () => {
             "@here ".repeat(1_000) +
             "END-OF-RICH-BOARD";
           expect(body.length).toBeLessThanOrEqual(100_000);
-          const safe = projectSafeChatPublicationText(provider === "slack" ? `**Owner User (via Lighthouse)**\n\n${body}` : body);
+          const safe = projectSafeChatPublicationText(provider === "slack" ? `**Owner User (via Paperclip)**\n\n${body}` : body);
           const publication = await service.publishBoardMessage(
             endpoint.id,
             conversation.id,
@@ -1207,7 +1207,7 @@ describeEmbeddedPostgres("chat channels: board and shared core", () => {
         let restarted: ChatChannelService | undefined;
         try {
           const body = "a".repeat(99_990) + "FINAL-TAIL";
-          const expectedText = provider === "slack" ? `**Owner User (via Lighthouse)**\n\n${body}` : body;
+          const expectedText = provider === "slack" ? `**Owner User (via Paperclip)**\n\n${body}` : body;
           let attempts = 0;
           transport.postHook = async () => {
             if (++attempts === 2)

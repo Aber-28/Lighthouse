@@ -75,7 +75,7 @@ export function ChatConversationList({
                   className="break-words font-medium hover:underline"
                   to={`/issues/${row.issueId}`}
                 >
-                  {row.issueTitle ?? row.issueIdentifier ?? "Lighthouse task"}
+                  {row.issueTitle ?? row.issueIdentifier ?? "Paperclip task"}
                 </Link>
               ) : (
                 <span className="font-medium">

@@ -748,7 +748,7 @@ describe("assigned MCP runner tools", () => {
     await expect(assigned.execute(call)).rejects.toMatchObject({ status: 429, message: "quota_exceeded: The connected tool reported an error." });
   });
 
-  it("shows Lighthouse's own refusal text only from the gateway's refusal detail, bounded, never from a tool's result", async () => {
+  it("shows Paperclip's own refusal text only from the gateway's refusal detail, bounded, never from a tool's result", async () => {
     const f = fixture([descriptor("recall")]);
     const assigned = await createAssignedMcpTools(f);
     const call = { tool: assigned.definitions()[0]!.name as string, arguments: {} };

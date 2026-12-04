@@ -256,13 +256,13 @@ export function workloadIdentityService(db: Db, options: { now?: () => Date } = 
       }
       const origin = input.origin ?? workloadIdentityIssuerOrigin();
       if (!origin.available) {
-        throw unprocessable("This Lighthouse instance needs a public HTTPS address to sign identity tokens.", {
+        throw unprocessable("This Paperclip instance needs a public HTTPS address to sign identity tokens.", {
           code: "workload_identity_unavailable", reason: origin.reason,
         });
       }
       const issuer = workloadIdentityIssuer(origin.origin, input.companyId);
       if (input.expectedIssuer && input.expectedIssuer !== issuer) {
-        throw conflict("This Lighthouse instance's address changed. Update the identity provider in your cloud account.", {
+        throw conflict("This Paperclip instance's address changed. Update the identity provider in your cloud account.", {
           code: "workload_identity_issuer_changed",
         });
       }

@@ -64,7 +64,7 @@ describe("sandbox provider outages during a requested creation", () => {
     ["no structured evidence", refusal(undefined)],
     ["a forged envelope on another error", Object.assign(new Error("x"), { data: { schema: "paperclip/environment-acquire-error/v1",
       providerDiagnostic: { httpStatus: 502 } } })],
-    ["a later Lighthouse failure", new Error("Interactive setup sandbox cleanup could not be recorded", {
+    ["a later Paperclip failure", new Error("Interactive setup sandbox cleanup could not be recorded", {
       cause: refusal({ schema: "paperclip/environment-acquire-error/v1", providerDiagnostic: { httpStatus: 502 } }) })],
   ])("still reports %s as a server fault", async (_label, error) => {
     const res = await request(createApp(error)).post("/start");

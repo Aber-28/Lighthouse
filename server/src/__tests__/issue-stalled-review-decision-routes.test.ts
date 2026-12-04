@@ -355,7 +355,7 @@ describeEmbeddedPostgres("stalled review decision routes", () => {
         code: "review_policy_denied",
         policy: "human_only",
         allowedActor: "authenticated_user_with_issue_write_access",
-        remediation: "Ask a person with access to this task to approve or reject it in Lighthouse.",
+        remediation: "Ask a person with access to this task to approve or reject it in Paperclip.",
       },
     });
 
@@ -386,7 +386,7 @@ describeEmbeddedPostgres("stalled review decision routes", () => {
         code: "review_policy_denied",
         policy: "human_only",
         allowedActor: "authenticated_user_with_issue_write_access",
-        remediation: "Ask a person with access to this task to approve or reject it in Lighthouse.",
+        remediation: "Ask a person with access to this task to approve or reject it in Paperclip.",
       },
     });
     const [persisted] = await db.select({

@@ -548,7 +548,7 @@ export function createChatPublicationWorker(db: Db, options: PublicationWorkerOp
                 .update(chatPublications)
                 .set({
                   state: "cancelled",
-                  redactedError: "Direct messages are disabled in Lighthouse",
+                  redactedError: "Direct messages are disabled in Paperclip",
                   updatedAt: new Date(),
                 })
                 .where(
@@ -583,7 +583,7 @@ export function createChatPublicationWorker(db: Db, options: PublicationWorkerOp
                 .update(chatPublications)
                 .set({
                   state: "cancelled",
-                  redactedError: "Destination is disabled in Lighthouse",
+                  redactedError: "Destination is disabled in Paperclip",
                   updatedAt: new Date(),
                 })
                 .where(

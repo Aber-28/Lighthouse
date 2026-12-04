@@ -282,9 +282,9 @@ describe("Slack native multi-question modal adapter-to-runtime boundary", () => 
           user: {
             id: params.get("user"),
             name: "paperclip-agent",
-            real_name: "Lighthouse Agent",
+            real_name: "Paperclip Agent",
             is_bot: true,
-            profile: { display_name: "Lighthouse Agent" },
+            profile: { display_name: "Paperclip Agent" },
           },
         };
       } else if (method === "views.open") {
@@ -413,7 +413,7 @@ describe("Slack native multi-question modal adapter-to-runtime boundary", () => 
     expect(test.validations).toEqual([{ ok: true, answers: expect.any(Array) }]);
   });
 
-  it("round-trips the actual Lighthouse modal, opaque metadata and Slack state into canonical answers", async () => {
+  it("round-trips the actual Paperclip modal, opaque metadata and Slack state into canonical answers", async () => {
     const test = await harness();
     const view = await test.open();
     expect(view.callback_id).toBe(test.form.draft.submitActionId);

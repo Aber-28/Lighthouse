@@ -16,7 +16,7 @@ describe("agent skill contract", () => {
       originLabel: "User-installed",
       locationLabel: "~/.claude/skills",
       readOnly: true,
-      detail: "Installed outside Lighthouse management.",
+      detail: "Installed outside Paperclip management.",
     })).toMatchObject({
       origin: "user_installed",
       locationLabel: "~/.claude/skills",

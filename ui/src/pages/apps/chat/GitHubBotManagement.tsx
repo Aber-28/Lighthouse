@@ -442,7 +442,7 @@ function ReviewResult({ review }: { review: GitHubTaskReview }) {
           className="underline underline-offset-4"
           to={`/issues/${review.issueId}`}
         >
-          Lighthouse task
+          Paperclip task
         </Link>
         {review.summaryUrl && (
           <a

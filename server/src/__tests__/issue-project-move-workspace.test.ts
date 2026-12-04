@@ -73,7 +73,7 @@ describe("project move workspace reconciliation", () => {
 
     const [coreProject] = await db.insert(projects).values({
       companyId,
-      name: "Lighthouse (Deprecated)",
+      name: "Paperclip (Deprecated)",
       executionWorkspacePolicy: {
         enabled: true,
         defaultMode: "isolated_workspace",
@@ -91,7 +91,7 @@ describe("project move workspace reconciliation", () => {
 
     const [pluginProject] = await db.insert(projects).values({
       companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       executionWorkspacePolicy: {
         enabled: true,
         storageProviderPluginId: storage.pluginId,

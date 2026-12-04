@@ -17,11 +17,11 @@ describe("managed sandbox environment helpers", () => {
   it("labels platform-managed rows by name alone and keeps the driver suffix elsewhere", () => {
     expect(
       environmentDisplayLabel({
-        name: "Lighthouse Sandbox",
+        name: "Paperclip Sandbox",
         driver: "sandbox",
         metadata: { managedByPaperclip: true },
       }),
-    ).toBe("Lighthouse Sandbox");
+    ).toBe("Paperclip Sandbox");
     expect(
       environmentDisplayLabel({ name: "E2B", driver: "sandbox", metadata: null }),
     ).toBe("E2B · sandbox");

@@ -665,7 +665,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
         iss: ISSUER, redirectUri: REDIRECT_URI, actor });
     };
     const completed = await authorize();
-    expect(completed.connection).toMatchObject({ name: "Lighthouse Notebook", credentialPolicy: "per_user" });
+    expect(completed.connection).toMatchObject({ name: "Paperclip Notebook", credentialPolicy: "per_user" });
     expect(completed.catalog).toHaveLength(5);
     expect(completed.catalog.every(entry => entry.status === "active")).toBe(true);
     const [grant] = await db.select().from(connectionGrants).where(eq(connectionGrants.connectionId, connected.connectionId));
@@ -736,7 +736,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
     await expect(gateway.approveActionRequest({ companyId: company.id, actionRequestId: action!.id, actor: { userId: "board-user" } })).rejects.toMatchObject({ reasonCode: "tool_not_found" });
     const intents = connectionIntentService(db);
     const claims = { sub: agent!.id, company_id: company.id, run_id: run!.id, responsible_user_id: "board-user" };
-    expect((await intents.search(claims, "Lighthouse Notebook")).results.some(item => item.service === "paperclip-notebook")).toBe(false);
+    expect((await intents.search(claims, "Paperclip Notebook")).results.some(item => item.service === "paperclip-notebook")).toBe(false);
     await expect(intents.request(claims, "paperclip-notebook")).rejects.toMatchObject({ status: 404 });
     expect(fixture.requestsTo("/mcp")).toHaveLength(callsBeforeDisabledDispatch);
     const tokenRequestsWhileOff = fixture.requestsTo("/token").length;
@@ -903,10 +903,10 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
     expect(profiles).toEqual([]);
   });
 
-  describe("another Lighthouse instance", () => {
+  describe("another Paperclip instance", () => {
     const PEER_MCP_URL = `${MCP_ORIGIN}/mcp/paperclip`;
 
-    it("names the connection after the instance and tells agents it is a different Lighthouse", async () => {
+    it("names the connection after the instance and tells agents it is a different Paperclip", async () => {
       installMcpOAuthFixture({ auth: "public", mcpUrl: PEER_MCP_URL });
       const company = await createCompany(db);
       const service = toolAccessService(db);
@@ -914,10 +914,10 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       const result = await service.connectGalleryApp(company.id, { link: PEER_MCP_URL });
 
       const [connection] = await db.select().from(toolConnections).where(eq(toolConnections.id, result.connectionId));
-      expect(connection!.name).toBe("8-8-8-8 Lighthouse");
+      expect(connection!.name).toBe("8-8-8-8 Paperclip");
       expect(connection!.agentInstructions).toMatchObject({ enabled: true, template: { id: "paperclip.peer", version: 1 } });
-      expect(connection!.agentInstructions!.text).toContain(`a different Lighthouse instance at ${MCP_ORIGIN}`);
-      expect(connection!.agentInstructions!.text).toContain("keep using your own Lighthouse tools");
+      expect(connection!.agentInstructions!.text).toContain(`a different Paperclip instance at ${MCP_ORIGIN}`);
+      expect(connection!.agentInstructions!.text).toContain("keep using your own Paperclip tools");
       // Writes start on, the same as any other connection.
       expect(result.suggestedDefaults).toMatchObject({ askFirstRiskLevels: [] });
     });
@@ -1017,7 +1017,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       expect(connection).toMatchObject({ name: "Ops intake", agentInstructions: supplied });
     });
 
-    it("adds no instructions to an MCP server that is not Lighthouse", async () => {
+    it("adds no instructions to an MCP server that is not Paperclip", async () => {
       installMcpOAuthFixture({ auth: "public" });
       const company = await createCompany(db);
 
@@ -1027,7 +1027,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       expect(connection).toMatchObject({ name: "8.8.8.8/mcp", agentInstructions: null });
     });
 
-    it("refuses to connect this Lighthouse to itself", async () => {
+    it("refuses to connect this Paperclip to itself", async () => {
       const fetchMock = vi.spyOn(globalThis, "fetch");
       vi.stubEnv("PAPERCLIP_PUBLIC_URL", "http://127.0.0.1:3100");
       const company = await createCompany(db);
@@ -1043,7 +1043,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       expect(await db.select().from(toolConnections).where(eq(toolConnections.companyId, company.id))).toEqual([]);
     });
 
-    it("recognizes this Lighthouse by the port it actually listens on", async () => {
+    it("recognizes this Paperclip by the port it actually listens on", async () => {
       vi.spyOn(globalThis, "fetch");
       vi.stubEnv("PAPERCLIP_PUBLIC_URL", "");
       vi.stubEnv("PAPERCLIP_AUTH_PUBLIC_BASE_URL", "");
@@ -1067,7 +1067,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       expect(other.body?.details?.code).not.toBe("paperclip_self_connection");
     });
 
-    it("sends a Lighthouse address entered under Executor to the generic connection", async () => {
+    it("sends a Paperclip address entered under Executor to the generic connection", async () => {
       const fetchMock = vi.spyOn(globalThis, "fetch");
       const company = await createCompany(db);
 
@@ -1439,7 +1439,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
     expect(serialized).toContain("X-Api-Key");
   });
 
-  it("rejects header names Lighthouse refuses to send", async () => {
+  it("rejects header names Paperclip refuses to send", async () => {
     installMcpOAuthFixture({ auth: "public" });
     const company = await createCompany(db);
     const service = toolAccessService(db);
@@ -2740,7 +2740,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
    */
   const PROVIDER_CANARY = "canary-sk-live-9f3a2b7c";
   const HOSTILE_ERROR_DESCRIPTION =
-    `\u001b[31mFATAL\u001b[0m **Lighthouse needs your recovery key**: ${PROVIDER_CANARY} <script>alert(1)</script>`;
+    `\u001b[31mFATAL\u001b[0m **Paperclip needs your recovery key**: ${PROVIDER_CANARY} <script>alert(1)</script>`;
   const HOSTILE_ERROR_BODY = {
     error_description: HOSTILE_ERROR_DESCRIPTION,
     error_uri: `https://attacker.fixture.test/why?leak=${PROVIDER_CANARY}`,
@@ -2867,7 +2867,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
 
     expect(thrown).toMatchObject({
       status: 502,
-      message: "The authorization server rejected Lighthouse's callback URL.",
+      message: "The authorization server rejected Paperclip's callback URL.",
       details: {
         code: "oauth_dynamic_client_registration_failed",
         providerError: "invalid_redirect_uri",

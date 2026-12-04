@@ -408,7 +408,7 @@ describe("Cloud tenant company naming", () => {
 
   it.each([
     "paperclip-stack-purple-rain",
-    "stack-purple-rain Lighthouse",
+    "stack-purple-rain Paperclip",
     ids.companyId,
   ])("repairs the known-bad machine name %s", (name) => {
     expect(isKnownBadCloudCompanyName(name, ids)).toBe(true);
@@ -416,8 +416,8 @@ describe("Cloud tenant company naming", () => {
 
   it.each([
     "Purple Rain",
-    "Lighthouse Stack Purple Rain",
-    "The Purple Rain Lighthouse",
+    "Paperclip Stack Purple Rain",
+    "The Purple Rain Paperclip",
   ])("preserves the genuine company name %s", (name) => {
     expect(isKnownBadCloudCompanyName(name, ids)).toBe(false);
   });

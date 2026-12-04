@@ -146,15 +146,15 @@ export function oauthEndpointUrlRejectionMessage(
     case "missing":
       return `This server did not provide a ${label} address.`;
     case "malformed":
-      return `This server's ${label} address is not a valid URL, so Lighthouse stopped.`;
+      return `This server's ${label} address is not a valid URL, so Paperclip stopped.`;
     case "unsupported_scheme":
-      return `This server's ${label} address does not use https, so Lighthouse stopped.`;
+      return `This server's ${label} address does not use https, so Paperclip stopped.`;
     case "insecure_transport":
-      return `This server's ${label} address is not secure (https), so Lighthouse stopped.`;
+      return `This server's ${label} address is not secure (https), so Paperclip stopped.`;
     case "embedded_credentials":
-      return `This server's ${label} address hides a different site behind a username, so Lighthouse stopped.`;
+      return `This server's ${label} address hides a different site behind a username, so Paperclip stopped.`;
     case "fragment":
-      return `This server's ${label} address is malformed for sign-in, so Lighthouse stopped.`;
+      return `This server's ${label} address is malformed for sign-in, so Paperclip stopped.`;
   }
 }
 

@@ -58,7 +58,7 @@ describe("issue continuation summaries", () => {
     expect(body.length).toBeLessThanOrEqual(ISSUE_CONTINUATION_SUMMARY_MAX_BODY_CHARS);
   });
 
-  it("opens the next session after a swarm with what the swarm did, never with where Lighthouse keeps its records", () => {
+  it("opens the next session after a swarm with what the swarm did, never with where Paperclip keeps its records", () => {
     const swarmRunId = "6a1f0c2e-0000-4000-8000-00000000a001";
     const deliverable = (filename: string, attachmentId: string, contentRef = filename, disposition = "applied") => ({
       operationId: "register_deliverable",

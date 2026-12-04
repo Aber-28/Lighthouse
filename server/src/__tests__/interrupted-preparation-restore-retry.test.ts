@@ -39,7 +39,7 @@ suite("Retry after a shutdown interrupted workspace restore before provider work
     temporary = await startEmbeddedPostgresTestDatabase("paperclip-restore-retry-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID(); agentId = randomUUID(); environmentId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: "RRT",
+    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "RRT",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

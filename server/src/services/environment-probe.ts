@@ -99,7 +99,7 @@ export async function probeEnvironment(
     return {
       ok: true,
       driver: "local",
-      summary: "Local environment is available on this Lighthouse host.",
+      summary: "Local environment is available on this Paperclip host.",
       details: {
         hostname: os.hostname(),
         cwd: process.cwd(),

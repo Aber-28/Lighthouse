@@ -1989,12 +1989,12 @@ function phaseSummary(
         case "paperclip_read":
           text =
             count === 1
-              ? "Read from Lighthouse"
-              : `Read from Lighthouse ${count} times`;
+              ? "Read from Paperclip"
+              : `Read from Paperclip ${count} times`;
           break;
         case "task_operation":
           text =
-            count === 1 ? "Used Lighthouse" : `Used Lighthouse ${count} times`;
+            count === 1 ? "Used Paperclip" : `Used Paperclip ${count} times`;
           break;
         default:
           text = count === 1 ? "Used a tool" : `Used ${count} tools`;

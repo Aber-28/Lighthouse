@@ -128,7 +128,7 @@ process.stdout.write(JSON.stringify({token:process.env.GH_TOKEN || '', githubTok
     const commit = await execute({ command: "bash", args: ["--noprofile", "--norc", "-c",
       "git init -q && git commit --allow-empty -qm 'Local work' && git log -1 --format='%an <%ae>|%cn <%ce>'"], env: first.env });
     expect(commit.stderr).toBe("");
-    expect(commit.stdout.trim()).toBe("Lighthouse <noreply@paperclip.ing>|Lighthouse <noreply@paperclip.ing>");
+    expect(commit.stdout.trim()).toBe("Paperclip <noreply@paperclip.ing>|Paperclip <noreply@paperclip.ing>");
     const changedPath = await prepareHeartbeatGitHubLaunchers({ ...base, runId: "run-three", env: { ...imageEnv, PATH: `${imageEnv.PATH}:/extra` } });
     expect(changedPath.env.PAPERCLIP_GITHUB_LAUNCHER_DIR).not.toBe(first.env.PAPERCLIP_GITHUB_LAUNCHER_DIR);
   } finally {

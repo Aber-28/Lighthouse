@@ -521,7 +521,7 @@ export function createGitHubWebhookIngress(db: Db, options: GitHubWebhookIngress
                   eventKind,
                   state: "filtered",
                   processedAt: new Date(),
-                  redactedError: "Destination is not enabled in Lighthouse",
+                  redactedError: "Destination is not enabled in Paperclip",
                   normalizedEvent: {
                     providerEventId,
                     kind: eventKind,

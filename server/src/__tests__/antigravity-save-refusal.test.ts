@@ -145,7 +145,7 @@ describePostgres("Google Antigravity connection refusal at agent save", () => {
     const binding = await saveGoogleConnection("subscription");
     const response = await request(app).patch(`/api/agents/${agent.id}`).send({ defaultEnvironmentId: cloud.id, runtimeConfig: { aiConnection: binding } });
     expect(response.status, JSON.stringify(response.body)).toBe(422);
-    expect(response.body.error).toBe("Google sign-in for Google Antigravity works only on the Lighthouse host. To run this agent in a cloud environment, connect a Google API key instead.");
+    expect(response.body.error).toBe("Google sign-in for Google Antigravity works only on the Paperclip host. To run this agent in a cloud environment, connect a Google API key instead.");
     expect(response.body.details).toMatchObject({ code: "antigravity_remote_sign_in_unsupported" });
     const saved = await readAgent();
     expect(saved.defaultEnvironmentId).toBeNull();
@@ -170,7 +170,7 @@ describePostgres("Google Antigravity connection refusal at agent save", () => {
     const binding = await saveGoogleConnection("api_key");
     const response = await request(app).patch(`/api/agents/${agent.id}`).send({ defaultEnvironmentId: cloud.id, runtimeConfig: { aiConnection: binding } });
     expect(response.status, JSON.stringify(response.body)).toBe(422);
-    expect(response.body.error).toBe("Google Antigravity runs only on the Lighthouse host for now. Choose the Lighthouse host as this agent's environment.");
+    expect(response.body.error).toBe("Google Antigravity runs only on the Paperclip host for now. Choose the Paperclip host as this agent's environment.");
     expect(JSON.stringify(response.body)).not.toContain("fixture-gemini-key");
     expect((await readAgent()).defaultEnvironmentId).toBeNull();
   });

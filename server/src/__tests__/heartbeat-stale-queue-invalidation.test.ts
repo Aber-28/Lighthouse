@@ -201,7 +201,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     const agentId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       defaultResponsibleUserId: "responsible-user",
       requireBoardApprovalForNewAgents: false,
@@ -566,7 +566,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
   it.each([
     ["empty payload", undefined],
     ["bare commentId without task", { commentId: randomUUID() }],
-  ])("skips manual taskless on_demand wakes for Lighthouse Runner agents (%s) with a task_required receipt instead of failing a run", async (_label, payload) => {
+  ])("skips manual taskless on_demand wakes for Paperclip Runner agents (%s) with a task_required receipt instead of failing a run", async (_label, payload) => {
     const { companyId, agentId } = await seedCompanyAndAgent();
     await db
       .update(agents)
@@ -606,7 +606,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     });
     expect(wakeup?.payload).toMatchObject({
       heartbeatSkip: {
-        reason: expect.stringContaining("Lighthouse Runner requires a task"),
+        reason: expect.stringContaining("Paperclip Runner requires a task"),
       },
     });
     expect(runRows).toHaveLength(0);

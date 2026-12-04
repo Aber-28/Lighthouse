@@ -42,7 +42,7 @@ vi.mock("../services/google-sign-in-availability.js", () => ({ paperclipGoogleSi
 const embeddedPostgresSupport = await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
-describeEmbeddedPostgres("removing a Lighthouse-managed Google connection", () => {
+describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () => {
   let db!: ReturnType<typeof createDb>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
@@ -616,7 +616,7 @@ describeEmbeddedPostgres("removing a Lighthouse-managed Google connection", () =
     expect(await contentDeletions(fixture.connectionId)).toEqual([{ status: "pending", reason: "access_revoked" }]);
   });
 
-  it("starts deleting when Google reports on refresh that the user ended Lighthouse's access", async () => {
+  it("starts deleting when Google reports on refresh that the user ended Paperclip's access", async () => {
     const fixture = await connectManagedGmail();
     fixture.connector.refresh.mockRejectedValue(
       new PaperclipCloudConnectorError("rejected", "REAUTHORIZATION_REQUIRED", 409, undefined, "PROVIDER_REAUTHORIZATION_REQUIRED"),

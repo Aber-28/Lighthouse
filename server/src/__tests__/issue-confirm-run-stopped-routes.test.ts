@@ -57,7 +57,7 @@ describe.skipIf(!support.supported)("confirming that an unidentified local run s
 
   async function seed(options: { hostname?: string; launch?: boolean } = {}) {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Lighthouse", issuePrefix: `S${companyId.slice(0, 5).toUpperCase()}` });
+    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: `S${companyId.slice(0, 5).toUpperCase()}` });
     await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: "board-user",
       status: "active", membershipRole: "admin" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Codex", role: "engineer", adapterType: "codex_local",

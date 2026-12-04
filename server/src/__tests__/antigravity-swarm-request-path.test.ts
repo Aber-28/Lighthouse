@@ -55,7 +55,7 @@ describe.skipIf(!support.supported)("the /swarm request path to the CLI", () => 
       companyId: company!.id, runId: run!.id, agentId: agent!.id,
       issue: { id: issue!.id, identifier: "SWARM-1", title: issue!.title, description: DESCRIPTION, workMode: "standard" },
       taskPrompt: `# SWARM-1: ${issue!.title}\n\n${DESCRIPTION}`,
-      initialCommunicationGuidance: "Lighthouse communication guidance.",
+      initialCommunicationGuidance: "Paperclip communication guidance.",
       wakePayload: {
         reason: "issue_commented", issue: { id: issue!.id, workMode: "standard", status: "todo" },
         commentIds: [comment!.id, agentComment!.id], latestCommentId: agentComment!.id,

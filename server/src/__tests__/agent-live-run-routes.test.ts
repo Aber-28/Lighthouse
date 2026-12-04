@@ -1117,9 +1117,9 @@ describe("agent live run routes", () => {
   });
 
   it.each([
-    ["heartbeat.task_required", "task_required", "Lighthouse Runner requires a task"],
+    ["heartbeat.task_required", "task_required", "Paperclip Runner requires a task"],
     ["heartbeat.scheduling_suppressed", "wakeup_skipped", "Wakeup was skipped."],
-  ])("reports %s skipped wakeup receipt accurately for a taskless Lighthouse Runner agent", async (receiptReason, expectedReason, expectedMessage) => {
+  ])("reports %s skipped wakeup receipt accurately for a taskless Paperclip Runner agent", async (receiptReason, expectedReason, expectedMessage) => {
     mockAgentService.getById.mockResolvedValue({
       id: routeAgentId,
       companyId: "company-1",

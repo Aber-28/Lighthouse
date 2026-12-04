@@ -919,7 +919,7 @@ describe("fast response accepted turns", () => {
       expect(history[0]).toMatchObject({
         provider: "openrouter",
         model: FAST_RESPONSE_DEFAULT_MODEL,
-        connectionName: "Lighthouse Starter Inference",
+        connectionName: "Paperclip Starter Inference",
       });
       expect(JSON.stringify(history)).not.toContain(starterKey);
 

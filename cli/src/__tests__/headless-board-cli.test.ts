@@ -788,7 +788,7 @@ describe("headless board CLI (pc)", () => {
 
     const output = logs.join("\n");
     expect(output).toContain(
-      "Lighthouse ready at http://127.0.0.1:3199 (Company: My Board [MYB], mode: local_trusted)",
+      "Paperclip ready at http://127.0.0.1:3199 (Company: My Board [MYB], mode: local_trusted)",
     );
 
     const banner = formatUpReadyBanner({

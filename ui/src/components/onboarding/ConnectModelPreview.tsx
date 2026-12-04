@@ -107,7 +107,7 @@ export function ConnectModelPreview({
           <OnboardingHeading
             center
             title="Connect a model"
-            lede="Lighthouse works with your existing subscription or API keys."
+            lede="Paperclip works with your existing subscription or API keys."
           />
         </div>
 

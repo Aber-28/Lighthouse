@@ -90,7 +90,7 @@ describeEmbeddedPostgres("plugin-managed skills", () => {
     const pluginId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: issuePrefix(companyId),
     });
     await db.insert(plugins).values({

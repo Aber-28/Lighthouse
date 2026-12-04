@@ -142,7 +142,7 @@ export function MaintenanceUpdate() {
             <>
               <DialogHeader>
                 <DialogTitle>Checking for updates</DialogTitle>
-                <DialogDescription>Asking GitHub if there is a newer version of Lighthouse…</DialogDescription>
+                <DialogDescription>Asking GitHub if there is a newer version of Paperclip…</DialogDescription>
               </DialogHeader>
               <Loader2 className="mx-auto size-6 animate-spin text-muted-foreground" aria-label="Checking" />
             </>
@@ -151,7 +151,7 @@ export function MaintenanceUpdate() {
           {view === "up-to-date" ? (
             <>
               <DialogHeader>
-                <DialogTitle>Lighthouse is up to date</DialogTitle>
+                <DialogTitle>Paperclip is up to date</DialogTitle>
                 <DialogDescription>
                   You are on the latest version{latest ? ` (${shortSha(latest.currentSha)})` : ""}. Nothing to do.
                 </DialogDescription>
@@ -196,7 +196,7 @@ export function MaintenanceUpdate() {
                 <p className="font-medium">Go into maintenance mode and update now?</p>
                 <p className="text-muted-foreground">
                   No new tasks will start. The update waits for tasks that are running to finish, then
-                  Lighthouse restarts. If you choose No, nothing changes.
+                  Paperclip restarts. If you choose No, nothing changes.
                 </p>
               </div>
               {message ? <p className="text-sm text-destructive">{message}</p> : null}
@@ -231,7 +231,7 @@ export function MaintenanceUpdate() {
           {view === "updating" ? (
             <>
               <DialogHeader>
-                <DialogTitle>Updating Lighthouse</DialogTitle>
+                <DialogTitle>Updating Paperclip</DialogTitle>
                 <DialogDescription>
                   Downloading, building and restarting. This can take several minutes and this page will be
                   unavailable for a moment. It reconnects by itself.
@@ -244,7 +244,7 @@ export function MaintenanceUpdate() {
           {view === "updated" ? (
             <>
               <DialogHeader>
-                <DialogTitle>Lighthouse was updated</DialogTitle>
+                <DialogTitle>Paperclip was updated</DialogTitle>
                 <DialogDescription>
                   Now on {shortSha(status?.installed?.sha ?? status?.targetSha)}. Here is what changed:
                 </DialogDescription>

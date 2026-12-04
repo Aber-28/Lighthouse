@@ -326,7 +326,7 @@ function startInput(options?: {
   const expose = options?.expose === undefined ? DECLARED_EXPOSE : options.expose;
   return {
     invocationId: "runtime-exposure-test",
-    actor: { id: null, name: "Lighthouse", companyId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
+    actor: { id: null, name: "Paperclip", companyId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
     issue: null,
     workspace: {
       baseCwd: process.cwd(),
@@ -689,7 +689,7 @@ describe("loopback bind is forced on the guest, not merely requested (PAP-17256)
     expect(runtime.exposure?.state).toBe("ready");
   }, 20_000);
 
-  it("does not rewrite a Lighthouse dev command when the service is not exposed", async () => {
+  it("does not rewrite a Paperclip dev command when the service is not exposed", async () => {
     const { broker, calls } = createBroker();
     installDeps({ broker });
 

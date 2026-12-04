@@ -92,7 +92,7 @@ describeEmbeddedPostgres("cleanup removal services", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -193,8 +193,8 @@ describeEmbeddedPostgres("cleanup removal services", () => {
       companyId,
       key: "paperclipai/paperclip/paperclip",
       slug: "paperclip",
-      name: "Lighthouse",
-      markdown: "# Lighthouse",
+      name: "Paperclip",
+      markdown: "# Paperclip",
     });
 
     await db.insert(activityLog).values({

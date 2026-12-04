@@ -309,7 +309,7 @@ export function OpenClawGatewayConfigFields({
         mark={mark}
       />
 
-      <Field label="Lighthouse API URL override">
+      <Field label="Paperclip API URL override">
         <DraftInput
           value={
             isCreate
@@ -450,7 +450,7 @@ export function OpenClawGatewayConfigFields({
 
       <Field label="Device auth">
         <div className="text-xs text-muted-foreground leading-relaxed">
-          When enabled, Lighthouse persists a device key during onboarding so pairing approvals
+          When enabled, Paperclip persists a device key during onboarding so pairing approvals
           remain stable across runs.
         </div>
       </Field>

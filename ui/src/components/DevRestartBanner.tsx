@@ -52,8 +52,8 @@ export function DevRestartBanner({ devServer }: { devServer?: DevServerHealthSta
   async function requestRestartNow() {
     const warning =
       currentDevServer.activeRunCount > 0
-        ? `Restart Lighthouse now? This may interrupt ${activeRunLabel}.`
-        : "Restart Lighthouse now?";
+        ? `Restart Paperclip now? This may interrupt ${activeRunLabel}.`
+        : "Restart Paperclip now?";
     if (!window.confirm(warning)) return;
 
     setRestartPending(true);

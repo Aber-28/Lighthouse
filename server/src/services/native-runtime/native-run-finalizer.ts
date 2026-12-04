@@ -331,7 +331,7 @@ function terminalFinalizationFailureMessage(failureCode: string, failureScope: "
     ? workspaceSaveRestCause(failureCause)
     : null;
   if (saveRestCause === "sandbox_disk_full") {
-    return "Saving the workspace stopped because the sandbox disk is full. The agent's result is kept, and Lighthouse "
+    return "Saving the workspace stopped because the sandbox disk is full. The agent's result is kept, and Paperclip "
       + "saves the files again from the retained sandbox without repeating the agent's work; follow the run's recovery "
       + `action if that cannot free enough space. Last cause: ${failureCause}`;
   }

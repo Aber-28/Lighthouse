@@ -278,7 +278,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
       name: "ConfigurationIncompleteFailure",
       code: "configuration_incomplete",
       message: `This task's saved workspace is kept in remote workspace storage, which the environment "Agent Computer" cannot use. `
-        + "Only a Lighthouse Runner agent in a sandbox environment, or a supported agent in an SSH environment, can continue it.",
+        + "Only a Paperclip Runner agent in a sandbox environment, or a supported agent in an SSH environment, can continue it.",
       resultJson: {
         configurationIncomplete: {
           reason: "remote_workspace_environment_incompatible",
@@ -677,7 +677,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     const resolve = vi.spyOn(input.services, "resolveWorkspaceForRun").mockRejectedValue(new Error("local folder retained"));
     process.env.PAPERCLIP_EPHEMERAL_SERVER = String(ephemeral);
     await expect(prepareHeartbeatWorkspace(db, input)).rejects.toThrow(ephemeral
-      ? "Volume-free servers require native Lighthouse Runner execution with remote workspace storage." : "local folder retained");
+      ? "Volume-free servers require native Paperclip Runner execution with remote workspace storage." : "local folder retained");
     if (ephemeral) expect(resolve).not.toHaveBeenCalled();
     else expect(resolve).toHaveBeenCalledOnce();
     expect(await db.select().from(executionWorkspaces)).toHaveLength(0);
@@ -705,7 +705,7 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     // An unavailable provider cannot explain the rejection; keep the original reason.
     input.policy.projectExecutionWorkspacePolicy = { enabled: true, storageProviderPluginId: randomUUID() };
     await expect(prepareHeartbeatWorkspace(db, input)).rejects.toThrow(
-      "Volume-free servers require native Lighthouse Runner execution with remote workspace storage.");
+      "Volume-free servers require native Paperclip Runner execution with remote workspace storage.");
     expect(resolve).not.toHaveBeenCalled();
     expect(acquire).not.toHaveBeenCalled();
     expect(await db.select().from(executionWorkspaces).where(eq(executionWorkspaces.companyId, input.agent.companyId))).toHaveLength(0);

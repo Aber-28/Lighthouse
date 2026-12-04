@@ -312,7 +312,7 @@ function ConnectFlowPreview({
             lede={
               done
                 ? "The step advances straight to Review — there is no success screen."
-                : "Lighthouse works with your existing subscription or API keys."
+                : "Paperclip works with your existing subscription or API keys."
             }
           />
         </div>

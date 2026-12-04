@@ -1403,7 +1403,7 @@ export function fastResponseService(
             connectionName:
               connectionName ??
               (!r.connectionId && r.provider === "openrouter"
-                ? "Lighthouse Starter Inference"
+                ? "Paperclip Starter Inference"
                 : null),
             publicationStatus: publicationState ?? r.publicationStatus,
             errorCode: r.errorCode,

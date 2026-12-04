@@ -27,10 +27,10 @@ describe("buildAgentSkillSourceMeta", () => {
   it("keeps human-readable project scan labels for local skills", () => {
     expect(source({
       sourceBadge: "local",
-      sourceLabel: "Lighthouse App / Engineering workspace",
+      sourceLabel: "Paperclip App / Engineering workspace",
       sourceLocator: null,
       sourceType: "local_path",
-    })).toBe("Lighthouse App / Engineering workspace");
+    })).toBe("Paperclip App / Engineering workspace");
   });
 
   it("does not surface long filesystem labels for catalog skills", () => {

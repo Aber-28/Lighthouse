@@ -184,7 +184,7 @@ async function readGit(cwd: string, args: string[]) {
 async function createTempRepo() {
   const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-execution-workspace-"));
   await runGit(repoRoot, ["init"]);
-  await runGit(repoRoot, ["config", "user.name", "Lighthouse Test"]);
+  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
   await runGit(repoRoot, ["config", "user.email", "test@paperclip.local"]);
   await fs.writeFile(path.join(repoRoot, "README.md"), "# Test repo\n", "utf8");
   await runGit(repoRoot, ["add", "README.md"]);
@@ -429,7 +429,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const headSha = await readGit(worktreePath, ["rev-parse", "HEAD"]);
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -930,7 +930,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const issuePrefix = `P${companyId.slice(0, 8).toUpperCase()}`;
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -1064,7 +1064,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         state: "blocked",
         isDestructiveCloseAllowed: false,
         blockingReasons: [
-          "Lighthouse could not verify the workspace git status. Retry before destructive cleanup.",
+          "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
         ],
       });
 
@@ -1140,7 +1140,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const issuePrefix = `P${companyId.slice(0, 8).toUpperCase()}`;
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -1581,7 +1581,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     expect(readiness?.git).toMatchObject({ hasUntrackedFiles: true, untrackedEntryCount: 5_000 });
     expect(readiness?.warnings).toContain("The workspace has 5000 untracked files.");
     expect(readiness?.blockingReasons).not.toContain(
-      "Lighthouse could not verify the workspace git status. Retry before destructive cleanup.",
+      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
     );
     expect(await svc.sweepTerminalWorkspaces()).toMatchObject({ archived: 0, skippedUndelivered: 1 });
     await expect(fs.access(seeded.worktreePath)).resolves.toBeUndefined();
@@ -2397,7 +2397,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2470,7 +2470,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const executionWorkspaceId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2553,7 +2553,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     expect(readiness).toMatchObject({ state: "blocked", isDestructiveCloseAllowed: false });
     expect(readiness?.blockingReasons).toContain(
-      "Lighthouse could not verify the workspace git status. Retry before destructive cleanup.",
+      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
     );
   });
 
@@ -2567,7 +2567,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     expect(readiness).toMatchObject({ state: "blocked", isDestructiveCloseAllowed: false });
     expect(readiness?.blockingReasons).toContain(
-      "Lighthouse could not verify the workspace git status. Retry before destructive cleanup.",
+      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
     );
   });
 
@@ -2582,7 +2582,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     expect(readiness).toMatchObject({ state: "blocked", isDestructiveCloseAllowed: false });
     expect(readiness?.blockingReasons).toContain(
-      "Lighthouse could not verify the workspace git status. Retry before destructive cleanup.",
+      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
     );
   });
 
@@ -2596,7 +2596,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2693,7 +2693,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2772,7 +2772,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const otherCompanyWorkspaceId = randomUUID();
 
     await db.insert(companies).values([
-      { id: companyId, name: "Lighthouse", issuePrefix: `I${companyId.slice(0, 5).toUpperCase()}`, requireBoardApprovalForNewAgents: false },
+      { id: companyId, name: "Paperclip", issuePrefix: `I${companyId.slice(0, 5).toUpperCase()}`, requireBoardApprovalForNewAgents: false },
       { id: otherCompanyId, name: "Other", issuePrefix: `O${otherCompanyId.slice(0, 5).toUpperCase()}`, requireBoardApprovalForNewAgents: false },
     ]);
     await db.insert(projects).values([
@@ -2834,7 +2834,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2942,7 +2942,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3009,7 +3009,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3068,7 +3068,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3133,7 +3133,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3254,7 +3254,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3358,7 +3358,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3510,7 +3510,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
       await db.insert(companies).values({
         id: companyId,
-        name: "Lighthouse",
+        name: "Paperclip",
         issuePrefix: "PAP",
         requireBoardApprovalForNewAgents: false,
       });
@@ -3667,7 +3667,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3745,7 +3745,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3823,7 +3823,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3920,7 +3920,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4006,7 +4006,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4128,7 +4128,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4321,7 +4321,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4385,7 +4385,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4477,7 +4477,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4642,7 +4642,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4815,7 +4815,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values([
       {
         id: companyId,
-        name: "Lighthouse",
+        name: "Paperclip",
         issuePrefix: "PAP",
         requireBoardApprovalForNewAgents: false,
       },
@@ -5035,7 +5035,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -5130,7 +5130,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Lighthouse",
+      name: "Paperclip",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });

@@ -15,7 +15,7 @@ function assertOwnedByCurrentUser(stats: Stats, description: string) {
 
   const currentUserId = process.getuid?.();
   if (currentUserId !== undefined && stats.uid !== currentUserId) {
-    throw new Error(`${description} must be owned by the Lighthouse process user`);
+    throw new Error(`${description} must be owned by the Paperclip process user`);
   }
 }
 

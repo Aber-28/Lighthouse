@@ -403,7 +403,7 @@ function buildWakeText(
 
   if (conversationTaskMarkdown !== undefined) {
     return [
-      "Lighthouse conversation turn for a cloud adapter.",
+      "Paperclip conversation turn for a cloud adapter.",
       "Set these values in your run context:",
       ...envLines,
       `Load PAPERCLIP_API_KEY from ${claimedApiKeyPath} (the token saved after claim-api-key).`,
@@ -415,7 +415,7 @@ function buildWakeText(
   }
 
   const lines = [
-    "Lighthouse wake event for a cloud adapter.",
+    "Paperclip wake event for a cloud adapter.",
     "",
     "Run this procedure now. Do not guess undocumented endpoints and do not ask for additional heartbeat docs.",
     "",

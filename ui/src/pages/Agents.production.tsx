@@ -55,8 +55,8 @@ interface EnvironmentDescriptor {
 
 const localEnvironmentDescriptor: EnvironmentDescriptor = {
   label: "Local",
-  detail: "Lighthouse host",
-  title: "Local - Lighthouse host",
+  detail: "Paperclip host",
+  title: "Local - Paperclip host",
 };
 
 const loadingEnvironmentDescriptor: EnvironmentDescriptor = {
@@ -117,11 +117,11 @@ function describeEnvironment(
   capabilities?: EnvironmentCapabilities | null,
 ): EnvironmentDescriptor {
   const detail = isPlatformManagedEnvironment(environment)
-    ? "Managed by Lighthouse"
+    ? "Managed by Paperclip"
     : environment.driver === "sandbox"
       ? `${getSandboxProviderLabel(environment, capabilities)} sandbox provider`
       : environment.driver === "local"
-        ? "Lighthouse host"
+        ? "Paperclip host"
         : formatEnvironmentDriver(environment.driver);
 
   return {
