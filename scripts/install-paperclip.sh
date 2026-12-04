@@ -416,10 +416,10 @@ if [ "$UPDATE" = "1" ]; then
   if ! command -v paperclipai >/dev/null 2>&1; then
     fail "paperclipai is not installed here. Run the installer instead: curl -fsSL https://raw.githubusercontent.com/Aber-28/Lighthouse/master/scripts/install-paperclip.sh | bash"
   fi
-  # Official release: back up the database, install the newest published version, restart the service.
-  paperclipai db:backup </dev/null >/dev/null 2>&1 || log "Warning: the database backup did not run. Continuing."
-  run "Installing the newest official release" npm install -g --prefix "$HOME/.local" --registry "$NPM_REGISTRY" paperclipai@latest </dev/null \
-    || fail "The update failed and the old version was kept. Send the lines above."
+  # Official release: Paperclip's own update backs up the database, installs the newest published release,
+  # restarts the service, checks it, and goes back to the old version by itself if the new one does not start.
+  run "Updating Paperclip (database backup, install, restart)" paperclipai update --yes </dev/null \
+    || fail "The update failed and the old version was kept. Send the lines above. To see what is running: paperclipai service status"
   hash -r
   fix_service_path
   if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
@@ -430,14 +430,20 @@ if [ "$UPDATE" = "1" ]; then
 fi
 
 # 4. The official Paperclip release, from npm
-stepmsg 4 "installing the official Paperclip release from npm"
-# A failed GitHub build leaves ~/.paperclip/cli without an install record, and Paperclip then refuses to start
-# ("Managed install manifest ... is missing"). The official release does not use that folder, so clear the leftover.
-if [ -d "$HOME/.paperclip/cli" ] && [ ! -f "$HOME/.paperclip/cli/install.json" ]; then
-  log "Removing a leftover from an earlier failed build: $HOME/.paperclip/cli"
-  rm -rf "$HOME/.paperclip/cli"
+stepmsg 4 "installing the official Paperclip release (managed install)"
+# Leftovers that make Paperclip's startup check fail ("Managed install manifest ... is missing"): a half-made
+# ~/.paperclip/cli from a failed GitHub build, or a plain npm-global copy of the command from an older version of this script.
+if [ ! -f "$HOME/.paperclip/cli/install.json" ]; then
+  if [ -d "$HOME/.paperclip/cli" ] || [ -d "$HOME/.local/lib/node_modules/paperclipai" ]; then
+    log "Removing a leftover from an earlier attempt"
+    rm -rf "$HOME/.paperclip/cli" "$HOME/.local/lib/node_modules/paperclipai"
+    [ -L "$HOME/.local/bin/paperclipai" ] && rm -f "$HOME/.local/bin/paperclipai"
+    hash -r
+  fi
 fi
-run "Installing Paperclip (a minute or two)" npm install -g --prefix "$HOME/.local" --registry "$NPM_REGISTRY" paperclipai@latest </dev/null \
+# Paperclip's own installer: puts the newest published release in ~/.paperclip/cli with an install record, a stable
+# command in ~/.local/bin, and safe updates with rollback.
+run "Installing Paperclip (a minute or two)" npx --yes --registry="$NPM_REGISTRY" paperclipai@latest install --yes </dev/null \
   || fail "The install failed. The lines above say why. Send them to get help."
 hash -r
 command -v paperclipai >/dev/null 2>&1 || fail "The install finished but the paperclipai command is not on PATH. Open a new shell and run: paperclipai onboard --yes --bind $BIND"

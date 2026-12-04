@@ -103,7 +103,7 @@ See [ACCESS.md](ACCESS.md) for network access, the domain name and getting in fr
 
 ## Original Paperclip (official release, no fork)
 
-These three scripts install Paperclip's own published release from npm (`npm install -g paperclipai` into `~/.local`).
+These three scripts install Paperclip's own published release with its managed installer (`npx paperclipai install`, which keeps an install record, a stable command in `~/.local/bin`, and safe updates with rollback).
 Nothing is built from GitHub, so Rust is not needed and the GitHub-install build errors do not apply
 (the original repo does not build `server/ui-dist` on a GitHub install, which is why a first attempt from it failed).
 The messages say Paperclip, and they use the same install record, so either uninstaller removes what either installer added.
