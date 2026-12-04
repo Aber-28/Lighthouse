@@ -9,7 +9,28 @@ import { fileURLToPath } from "node:url";
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const nativeTargets = ["linux-x64", "darwin-arm64", "darwin-x64"];
 
-export function materializePublishManifest(pkg) {
+// Real version of every workspace package, as { name: version }. Workspace packages do not share one
+// version, so a "workspace:*" dependency must be rewritten to the dependency's own version.
+// If pnpm cannot be run, return {} so callers fall back to the depending package's version.
+export function readWorkspaceVersions(sourceRoot = repoRoot) {
+  try {
+    const out = execFileSync("corepack", ["pnpm", "ls", "-r", "--depth", "-1", "--json"], {
+      cwd: sourceRoot,
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    const versions = {};
+    for (const entry of JSON.parse(out)) {
+      if (entry?.name && entry?.version) versions[entry.name] = entry.version;
+    }
+    return versions;
+  } catch (error) {
+    console.warn(`warning: could not read workspace versions (${error.message}); using the package version`);
+    return {};
+  }
+}
+
+export function materializePublishManifest(pkg, workspaceVersions = {}) {
   const publishConfig = pkg.publishConfig ?? {};
   const publishManifest = { ...pkg };
 
@@ -24,7 +45,8 @@ export function materializePublishManifest(pkg) {
         if (typeof specifier !== "string" || !specifier.startsWith("workspace:")) return [name, specifier];
         const range = specifier.slice("workspace:".length);
         const prefix = range === "^" || range === "~" ? range : "";
-        return [name, `${prefix}${pkg.version}`];
+        const version = workspaceVersions[name] ?? pkg.version;
+        return [name, `${prefix}${version}`];
       }),
     );
   }
@@ -374,6 +396,23 @@ export function applyBundledDependencyPatches(destinationDir, bundledDependencie
   }
 }
 
+// npm runs prepack/postpack (and friends) when it packs a directory. For the staged copy of a bundled package that
+// is wrong: the scripts point at the repository checkout (for example ../scripts/prepare-server-ui-dist.sh), which does
+// not exist next to the staged folder, so `npm pack` fails with exit code 127. scripts/release.sh avoids this by
+// packing with --ignore-scripts; the GitHub-install path in the published CLI does not, so drop them from the staged copy.
+const PACK_LIFECYCLE_SCRIPTS = ["prepack", "postpack", "prepare", "prepublish", "prepublishOnly", "publish", "postpublish"];
+export function stripPackLifecycleScripts(manifestPath) {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (!manifest.scripts) return false;
+  let changed = false;
+  for (const name of PACK_LIFECYCLE_SCRIPTS) {
+    if (name in manifest.scripts) { delete manifest.scripts[name]; changed = true; }
+  }
+  if (Object.keys(manifest.scripts).length === 0) delete manifest.scripts;
+  if (changed) writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  return changed;
+}
+
 export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = repoRoot } = {}) {
   const sourcePackagePath = resolve(sourceDir, "package.json");
   const sourcePackage = JSON.parse(readFileSync(sourcePackagePath, "utf8"));
@@ -381,6 +420,18 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
 
   if (bundledDependencies.length === 0) {
     throw new Error(`${sourcePackage.name} does not declare bundled dependencies`);
+  }
+
+  // A GitHub install skips scripts/release.sh, so the server's ui-dist is never built. Build it here when the
+  // package ships ui-dist and it is missing; otherwise copying it below fails with ENOENT.
+  let githubInstall = false;
+  if ((sourcePackage.files ?? []).includes("ui-dist") && !existsSync(resolve(sourceDir, "ui-dist"))) {
+    githubInstall = true;   // release.sh always builds ui-dist first, so a missing ui-dist means a GitHub install
+    execFileSync("bash", [resolve(sourceRoot, "scripts/prepare-server-ui-dist.sh")], {
+      cwd: sourceRoot,
+      stdio: ["ignore", "inherit", "inherit"],
+      env: { ...process.env, PAPERCLIP_RELEASE_REUSE_UI_DIST: "1" },
+    });
   }
 
   rmSync(destinationDir, { recursive: true, force: true });
@@ -394,7 +445,9 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   }
 
   const deployedPackagePath = resolve(destinationDir, "package.json");
-  const publishManifest = materializePublishManifest(sourcePackage);
+  // GitHub installs do not run release.sh, which gives every package one version, so look up each
+  // workspace dependency's real version (otherwise e.g. plugin-sdk 1.0.0 is requested as 0.3.1).
+  const publishManifest = materializePublishManifest(sourcePackage, readWorkspaceVersions(sourceRoot));
   const rootPackage = JSON.parse(readFileSync(resolve(sourceRoot, "package.json"), "utf8"));
   const profileData = bundledDependencies.includes("@agentclientprotocol/codex-acp")
     ? JSON.parse(readFileSync(resolve(sourceRoot, "packages/paperclip-runner/acpx-profiles.json"), "utf8")) : undefined;
@@ -455,6 +508,8 @@ export function prepareBundledPackage(sourceDir, destinationDir, { sourceRoot = 
   }
   writeFileSync(deployedPackagePath, `${JSON.stringify(stageBundledEsbuildOptionalDependencies(destinationDir,
     JSON.parse(readFileSync(deployedPackagePath, "utf8"))), null, 2)}\n`);
+  // Only for GitHub installs; the release flow already packs with --ignore-scripts and keeps its manifest as it was.
+  if (githubInstall) stripPackLifecycleScripts(deployedPackagePath);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

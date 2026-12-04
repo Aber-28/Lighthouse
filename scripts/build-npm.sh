@@ -83,6 +83,14 @@ node "$REPO_ROOT/scripts/prepare-npm-readme.mjs" \
   "$README_ASSET_REF"
 
 # ── Step 6: Summary ───────────────────────────────────────────────────────────
+# Copy the shared skills into the packages that ship them. scripts/release.sh does this, but a GitHub install
+# (paperclipai install --repo ...) runs this script without release.sh, so the skills folders would be missing
+# and packing the server and adapters would fail.
+for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
+  rm -rf "$REPO_ROOT/$pkg_dir/skills"
+  cp -r "$REPO_ROOT/skills" "$REPO_ROOT/$pkg_dir/skills"
+done
+
 BUNDLE_SIZE=$(wc -c < "$DIST_DIR/index.js" | xargs)
 echo "  [6/6] Build verification..."
 echo ""

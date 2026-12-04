@@ -45,11 +45,18 @@ export async function runCommandWithDiagnostics(
   try {
     return await execFileAsync(file, args, { ...options, encoding: "utf8" });
   } catch (error) {
-    const stderr = error && typeof error === "object" && "stderr" in error && typeof error.stderr === "string"
-      ? error.stderr.trim()
-      : "";
-    if (!stderr || (error instanceof Error && error.message.includes(stderr))) throw error;
-    throw new Error(`${error instanceof Error ? error.message : String(error)}\n${stderr}`, { cause: error });
+    const text = (key: "stdout" | "stderr") =>
+      error && typeof error === "object" && key in error && typeof (error as Record<string, unknown>)[key] === "string"
+        ? ((error as Record<string, string>)[key] ?? "").trim()
+        : "";
+    const stderr = text("stderr");
+    // Build tools often print the real failure on stdout, so keep the end of both.
+    const tail = (value: string) => value.split(/\r?\n/).slice(-40).join("\n");
+    const parts = [stderr ? tail(stderr) : "", text("stdout") ? tail(text("stdout")) : ""].filter(Boolean);
+    const message = error instanceof Error ? error.message : String(error);
+    const extra = parts.filter((part) => !message.includes(part));
+    if (extra.length === 0) throw error;
+    throw new Error(`${message}\n${extra.join("\n")}`, { cause: error });
   }
 }
 
