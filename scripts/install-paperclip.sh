@@ -397,6 +397,19 @@ else
   stepmsg 3 "skipped (--no-ai-apps)"
 fi
 
+# The background service starts with systemd's own short PATH, which does not include ~/.local/bin. It would then
+# run the system's older Node (for example 22) and stop at once. Give it the PATH that has Node 24 first.
+fix_service_path() {
+  [ "$SERVICE" = "1" ] || return 0
+  command -v systemctl >/dev/null 2>&1 || return 0
+  local d="$HOME/.config/systemd/user/paperclipai.service.d"
+  mkdir -p "$d"
+  printf '[Service]\nEnvironment="PATH=%s/.local/bin:%s/.local/lib/nodejs/bin:/usr/local/bin:/usr/bin:/bin"\n' "$HOME" "$HOME" > "$d/node-path.conf"
+  systemctl --user daemon-reload </dev/null >/dev/null 2>&1 || true
+  systemctl --user reset-failed paperclipai.service </dev/null >/dev/null 2>&1 || true
+  systemctl --user restart paperclipai.service </dev/null >/dev/null 2>&1 || true
+}
+
 # 4u. Update mode: update the existing install, then stop (no questions, no first-time setup)
 if [ "$UPDATE" = "1" ]; then
   stepmsg 4 "updating Paperclip"
@@ -408,6 +421,7 @@ if [ "$UPDATE" = "1" ]; then
   run "Installing the newest official release" npm install -g --prefix "$HOME/.local" --registry "$NPM_REGISTRY" paperclipai@latest </dev/null \
     || fail "The update failed and the old version was kept. Send the lines above."
   hash -r
+  fix_service_path
   if [ "$SERVICE" = "1" ]; then paperclipai service restart </dev/null >/dev/null 2>&1 || true; fi
   paperclipai service status </dev/null 2>&1 | sed -n '1,14p' || true
   progress "$STEP_TOTAL"
@@ -439,7 +453,8 @@ case "$FQDN_NAME" in *[!a-z0-9.-]*) fail "That domain name has odd characters: $
 stepmsg 5 "first-time setup (reachable as: $BIND)"
 ARGS=(onboard --yes --bind "$BIND")
 if [ "$SERVICE" = "1" ]; then ARGS+=(--install-service); else ARGS+=(--no-install-service); fi
-paperclipai "${ARGS[@]}" </dev/null
+paperclipai "${ARGS[@]}" </dev/null || true
+fix_service_path
 
 # Paperclip only answers to host names it knows. Allow this machine's addresses, so the page opens
 # from other computers ("This hostname is not allowed for this Paperclip instance" otherwise).
